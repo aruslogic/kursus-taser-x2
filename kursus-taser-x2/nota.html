@@ -1,0 +1,121 @@
+
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101010">
+
+    <title>Nota Kursus | IPD KLIA</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<main class="container">
+
+    <header class="page-header">
+
+        <a href="index.html" class="back-link">
+            &#8592; Portal Kursus
+        </a>
+
+        <span>IPD KLIA</span>
+
+    </header>
+
+    <section class="page-title">
+
+        <div class="eyebrow-small">
+            KURSUS TASER X2
+        </div>
+
+        <h1>Nota Kursus</h1>
+
+        <p>Bahan rujukan peserta kursus</p>
+
+    </section>
+
+    <section class="notes-section">
+
+        <div class="notes-heading">
+
+            <h2>Senarai Nota</h2>
+
+            <span id="notesCount">
+                0 dokumen
+            </span>
+
+        </div>
+
+        <div id="notesLoading" class="empty-state">
+
+            <div class="loading-spinner"></div>
+
+            <p>Memuatkan nota kursus...</p>
+
+        </div>
+
+        <div id="notesEmpty"
+             class="empty-state"
+             hidden>
+
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.5">
+
+                <path d="M14 2H6A2 2 0 0 0 4 4V20A2 2 0 0 0 6 22H18A2 2 0 0 0 20 20V8Z"/>
+
+                <path d="M14 2V8H20"/>
+
+                <path d="M8 13H16M8 17H14"/>
+
+            </svg>
+
+            <h3>Nota Belum Tersedia</h3>
+
+            <p>
+                Nota kursus akan dipaparkan
+                apabila tersedia.
+            </p>
+
+        </div>
+
+        <div id="notesError"
+             class="message-box error"
+             hidden>
+        </div>
+
+        <div id="notesList"
+             class="notes-list">
+        </div>
+
+    </section>
+
+    <div class="notes-disclaimer">
+
+        <span class="info-symbol">&#9432;</span>
+
+        <p>
+            Bahan rujukan untuk kegunaan
+            peserta kursus sahaja.
+        </p>
+
+    </div>
+
+    <footer>
+        <span>
+            Portal Pengurusan Kursus &copy; 2026
+        </span>
+    </footer>
+
+</main>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>
