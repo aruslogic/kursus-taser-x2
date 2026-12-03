@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ms"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="referrer" content="no-referrer"><title>Sijil Digital | IPD KLIA</title><link rel="stylesheet" href="style.css"></head>
+<meta name="referrer" content="no-referrer"><title>Sijil Digital | IPD KLIA</title><link rel="stylesheet" href="style.css"><style>.sijil-details{margin:20px 0}.sijil-details>div{display:grid;grid-template-columns:100px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid #e5e7eb}.sijil-details dt{color:#64748b}.sijil-details dd{margin:0;font-weight:600;overflow-wrap:anywhere}</style></head>
 <body><main class="container">
 <header class="page-header"><a href="index.html" class="back-link">&#8249; Kembali</a><span>IPD KLIA</span></header>
 <section class="page-title"><p class="eyebrow-small">KURSUS TASER X2</p><h1>Sijil Digital</h1><p>Lihat, muat turun dan cetak sijil</p></section>
@@ -8,7 +8,13 @@
 <form id="sijilForm" hidden><label for="sijilNoBadan">No Badan</label>
 <input id="sijilNoBadan" name="noBadan" type="text" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
 <button id="sijilRetry" class="btn-primary" type="submit">Semak sijil</button></form></section>
-<section id="sijilResult" class="form-panel" hidden><h2>Sijil tersedia</h2><div class="note-actions">
+<section id="sijilResult" class="form-panel" hidden><h2>Sijil tersedia</h2>
+<dl class="sijil-details" aria-label="Maklumat peserta">
+<div><dt>Pangkat</dt><dd id="sijilPkt"></dd></div>
+<div><dt>No Badan</dt><dd id="sijilBodyNumber"></dd></div>
+<div><dt>Nama</dt><dd id="sijilName"></dd></div>
+<div><dt>Bahagian</dt><dd id="sijilDivision"></dd></div>
+</dl><div class="note-actions">
 <a id="sijilView" class="note-action primary" target="_blank" rel="noopener noreferrer">Lihat</a>
 <a id="sijilDownload" class="note-action" target="_blank" rel="noopener noreferrer">Muat turun</a>
 <button id="sijilPrint" class="note-action" type="button">Cetak</button></div>
