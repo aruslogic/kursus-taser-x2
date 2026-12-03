@@ -14,7 +14,7 @@ function sijilPrepareLinks() {
     const old = ss.getSheetByName(name);
     if (old && old.getLastRow() <= 1) old.hideSheet();
   }
-  const obsolete = ['SIJIL_FONT_SIZE','SIJIL_AKSES_DILULUSKAN','SIJIL_PENGELUARAN_DILULUSKAN','SIJIL_TEMPLATE_ID','SIJIL_FOLDER_ID','SIJIL_TEMPLATE_VERSION','SIJIL_KELULUSAN_RUJUKAN','SIJIL_GOOGLE_CLIENT_ID'];
+  const obsolete = ['SIJIL_FONT_SIZE','SIJIL_AKSES_DILULUSKAN','SIJIL_PENGELUARAN_DILULUSKAN','SIJIL_FOLDER_ID','SIJIL_TEMPLATE_VERSION','SIJIL_KELULUSAN_RUJUKAN','SIJIL_GOOGLE_CLIENT_ID'];
   const settings = ss.getSheetByName('Tetapan');
   const values = settings.getDataRange().getDisplayValues();
   values.forEach((r,i) => { if (obsolete.includes(String(r[0]).trim())) settings.getRange(i+1,1,1,2).clearContent(); });
