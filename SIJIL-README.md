@@ -4,7 +4,7 @@ Peserta memasukkan No Badan. Sistem menyemak satu rekod sepadan dalam Kehadiran,
 
 Pemilik menyediakan setiap PDF sendiri dan meletakkan pautan fail Drive dalam lajur LINK SIJIL pada baris peserta. Pautan biasa atau hyperlink sel disokong. Hanya pautan fail drive.google.com diterima. Pastikan fail peserta boleh dilihat oleh sesiapa yang mempunyai pautan serta muat turun/cetak dibenarkan; modul tidak mengubah perkongsian. Jangan masukkan pautan templat kosong bertandatangan. Templat asal kekal persendirian. SIJIL_TEMPLATE_ID dikekalkan dalam Tetapan hanya untuk menyekat pautan templat asal jika tersalah isi.
 
-Pemilik telah menerima risiko bahawa sesiapa yang tahu atau meneka No Badan boleh mendapatkan sijil berkaitan. Tiada senarai peserta atau nama dikembalikan oleh modul; hanya pautan sijil yang sepadan. Pautan yang sudah diterima boleh dikongsi atau disimpan, dan STATUS_SIJIL=TUTUP tidak membatalkan pautan Drive tersebut.
+Pemilik telah menerima risiko bahawa sesiapa yang tahu atau meneka No Badan boleh mendapatkan sijil berkaitan. Respons hanya mengandungi pangkat, No Badan, nama, bahagian dan pautan sijil untuk satu rekod yang sepadan; senarai peserta tidak dikembalikan. Pautan yang sudah diterima boleh dikongsi atau disimpan, dan STATUS_SIJIL=TUTUP tidak membatalkan pautan Drive tersebut.
 
 ## Pemasangan
 
@@ -19,3 +19,7 @@ Kekalkan STATUS_SIJIL=TUTUP sepanjang ujian. Status Sheet menentukan pembukaan b
 ## Pengesahan 3 Disember 2026
 
 Sijil.gs dan SijilAdmin.gs baharu dipasang; PdfRuntime.gs dibuang daripada Apps Script. sijilPrepareLinks berjaya, LINK SIJIL berada pada Kehadiran!J1, tetapan lama dibersihkan dan tab lama kosong disembunyikan. Ujian dummy dalam Apps Script sebenar lulus tanpa menulis data peserta. Deployment sedia ada dikemas kini kepada Versi 3 pada 22:37 MYT; GET sijil-status disahkan mengembalikan TUTUP. Tujuh ujian tempatan lulus. Ujian satu PDF Drive sebenar yang telah disediakan pemilik (lihat/muat turun/cetak) masih menunggu pautan; tiada sijil peserta diterbitkan oleh kerja ini.
+
+## Maklumat peserta (4 Disember 2026)
+
+Padanan sijil memaparkan Pangkat, No Badan, Nama dan Bahagian daripada Kehadiran. Medan dipaparkan menggunakan textContent dan dikosongkan sebelum semakan baharu serta apabila halaman ditutup. Status pengeluaran semasa ialah BUKA dengan kelulusan pemilik. Apps Script Versi 5 menambah empat medan tersebut; semakan kelayakan dan pautan asal dikekalkan.
