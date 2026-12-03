@@ -2,7 +2,7 @@
 
 Peserta memasukkan No Badan. Sistem menyemak satu rekod sepadan dalam Kehadiran, TARIKH/MASA terisi, LAYAK SIJIL=YA dan LINK SIJIL. Sijil yang belum dipautkan memaparkan mesej belum tersedia. Tiada log masuk Google, penjanaan PDF, pemetaan akaun atau salinan PDF ke pelayan.
 
-Pemilik menyediakan setiap PDF sendiri dan meletakkan pautan fail Drive dalam lajur LINK SIJIL pada baris peserta. Pautan biasa atau hyperlink sel disokong. Hanya pautan fail drive.google.com diterima. Pastikan fail peserta boleh dilihat oleh sesiapa yang mempunyai pautan serta muat turun/cetak dibenarkan; modul tidak mengubah perkongsian. Jangan masukkan pautan templat kosong bertandatangan. Templat asal kekal persendirian.
+Pemilik menyediakan setiap PDF sendiri dan meletakkan pautan fail Drive dalam lajur LINK SIJIL pada baris peserta. Pautan biasa atau hyperlink sel disokong. Hanya pautan fail drive.google.com diterima. Pastikan fail peserta boleh dilihat oleh sesiapa yang mempunyai pautan serta muat turun/cetak dibenarkan; modul tidak mengubah perkongsian. Jangan masukkan pautan templat kosong bertandatangan. Templat asal kekal persendirian. SIJIL_TEMPLATE_ID dikekalkan dalam Tetapan hanya untuk menyekat pautan templat asal jika tersalah isi.
 
 Pemilik telah menerima risiko bahawa sesiapa yang tahu atau meneka No Badan boleh mendapatkan sijil berkaitan. Tiada senarai peserta atau nama dikembalikan oleh modul; hanya pautan sijil yang sepadan. Pautan yang sudah diterima boleh dikongsi atau disimpan, dan STATUS_SIJIL=TUTUP tidak membatalkan pautan Drive tersebut.
 
