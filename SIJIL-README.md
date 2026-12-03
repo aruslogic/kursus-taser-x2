@@ -10,8 +10,12 @@ Pemilik telah menerima risiko bahawa sesiapa yang tahu atau meneka No Badan bole
 
 Pasang Sijil.gs dan SijilAdmin.gs dalam projek terikat sedia ada. Kekalkan tiga laluan API-integration.patch. Jalankan sijilPrepareLinks sekali untuk menambah lajur kosong tanpa mengubah rekod peserta, menyembunyikan tab pentadbiran lama yang kosong dan membersihkan tetapan/properti sijil lama. Buang PdfRuntime.gs kerana tiada pemprosesan PDF diperlukan. Fail asal Code.gs/API.gs kekal kecuali laluan sijil.
 
-Kekalkan STATUS_SIJIL=TUTUP sepanjang ujian. Frontend enabled=true hanya mengaktifkan semakan status; status Sheet menentukan pembukaan borang. Selepas ujian dan persediaan sijil selesai, pentadbir boleh menukar STATUS_SIJIL kepada BUKA. Butang Lihat/Cetak membuka paparan Drive; Cetak dilakukan melalui ikon pencetak dalam paparan itu. Muat Turun membuka laluan muat turun Drive.
+Kekalkan STATUS_SIJIL=TUTUP sepanjang ujian. Status Sheet menentukan pembukaan borang; tiada tetapan frontend kedua diperlukan. Selepas ujian dan persediaan sijil selesai, pentadbir boleh menukar STATUS_SIJIL kepada BUKA. Butang Lihat/Cetak membuka paparan Drive; Cetak dilakukan melalui ikon pencetak dalam paparan itu. Muat Turun membuka laluan muat turun Drive.
 
 ## Ujian
 
 `node --test tests/sijil.test.cjs` menguji data dummy sahaja: status tutup, padanan tunggal, kelayakan, pautan kosong/tidak sah, format G/ dan nombor bersifar di hadapan, hyperlink dan pautan keluar yang dibenarkan. Pengujian langsung Apps Script dan satu PDF dummy Drive masih diperlukan sebelum dibuka. Tiada font atau pustaka PDF diperlukan.
+
+## Pengesahan 3 Disember 2026
+
+Sijil.gs dan SijilAdmin.gs baharu dipasang; PdfRuntime.gs dibuang daripada Apps Script. sijilPrepareLinks berjaya, LINK SIJIL berada pada Kehadiran!J1, tetapan lama dibersihkan dan tab lama kosong disembunyikan. Ujian dummy dalam Apps Script sebenar lulus tanpa menulis data peserta. Deployment sedia ada dikemas kini kepada Versi 3 pada 22:37 MYT; GET sijil-status disahkan mengembalikan TUTUP. Tujuh ujian tempatan lulus. Ujian satu PDF Drive sebenar yang telah disediakan pemilik (lihat/muat turun/cetak) masih menunggu pautan; tiada sijil peserta diterbitkan oleh kerja ini.
