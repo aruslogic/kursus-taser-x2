@@ -18,7 +18,7 @@
         headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify(data) });
       if (!response.ok) throw new Error();
       const result = await response.json();
-      if (!result.success) throw new Error();
+      if (!result.success) throw new Error(result.message === 'Akses sijil digital belum dibuka.' ? 'closed' : 'unavailable');
       return result;
     } finally { clearTimeout(timer); }
   }
@@ -46,10 +46,10 @@
       el('sijilView').href = viewUrl; el('sijilDownload').href = result.downloadUrl;
       el('sijilResult').hidden = false;
       el('sijilMessage').textContent = 'Sijil tersedia.';
-    } catch {
+    } catch (error) {
       viewUrl = null;
       el('sijilResult').hidden = true;
-      el('sijilMessage').textContent = 'Sijil anda belum tersedia. Sila hubungi urus setia.';
+      el('sijilMessage').textContent = error.message === 'closed' ? 'Akses sijil digital belum dibuka.' : 'Sijil anda belum tersedia. Sila hubungi urus setia.';
     } finally { busy = false; el('sijilRetry').disabled = false; }
   }
   el('sijilPrint').addEventListener('click', () => {
@@ -58,13 +58,7 @@
   el('sijilClear').addEventListener('click', () => { clear(); location.reload(); });
   el('sijilForm').addEventListener('submit', obtain);
   window.addEventListener('pagehide', clear);
-  async function init() {
-    try {
-      const status = await request({ action: 'sijil-status' });
-      if (status.statusSijil !== 'BUKA') return;
-      el('sijilForm').hidden = false;
-      el('sijilMessage').textContent = 'Masukkan No Badan untuk menyemak sijil anda.';
-    } catch { /* Fail closed; no lookup or participant data. */ }
-  }
-  init();
+  // The certificate request itself enforces the current server release status.
+  el('sijilForm').hidden = false;
+  el('sijilMessage').textContent = 'Masukkan No Badan untuk menyemak sijil anda.';
 })();
