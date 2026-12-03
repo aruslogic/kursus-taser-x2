@@ -37,9 +37,9 @@ function sijilCertificate_(data) {
     if (links.length === 1) link = links[0];
   }
   const id = sijilDriveId_(link || r[col('LINK SIJIL')]);
-  // Do not change sharing or disclose sheet rows, names, template IDs or arbitrary URLs.
+  // Return only the matched participant fields; never expose the participant list or template.
   if (!id || id === getSettings().SIJIL_TEMPLATE_ID) return sijilUnavailable_();
   if (sijilStatus_().statusSijil !== 'BUKA') return sijilUnavailable_();
-  return { success: true, viewUrl: 'https://drive.google.com/file/d/' + id + '/view',
+  return { success: true, participant: {pkt: String(r[col('PKT')] || '').trim(), noBadan: String(r[col('NO BADAN')] || '').trim(), nama: String(r[col('NAMA')] || '').trim(), bahagian: String(r[col('BAHAGIAN')] || '').trim()}, viewUrl: 'https://drive.google.com/file/d/' + id + '/view',
     downloadUrl: 'https://drive.google.com/uc?export=download&id=' + id };
 }
