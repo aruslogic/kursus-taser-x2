@@ -38,7 +38,7 @@ function sijilCertificate_(data) {
   }
   const id = sijilDriveId_(link || r[col('LINK SIJIL')]);
   // Do not change sharing or disclose sheet rows, names, template IDs or arbitrary URLs.
-  if (!id) return sijilUnavailable_();
+  if (!id || id === getSettings().SIJIL_TEMPLATE_ID) return sijilUnavailable_();
   if (sijilStatus_().statusSijil !== 'BUKA') return sijilUnavailable_();
   return { success: true, viewUrl: 'https://drive.google.com/file/d/' + id + '/view',
     downloadUrl: 'https://drive.google.com/uc?export=download&id=' + id };
