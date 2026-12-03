@@ -32,6 +32,7 @@ function sijilPrepareApproved() {
     }
     p.setProperty('SIJIL_ADMIN_EMAIL', actor);
     p.setProperty('SIJIL_ISSUANCE_APPROVAL_REF', s.SIJIL_KELULUSAN_RUJUKAN);
+    if (s.SIJIL_GOOGLE_CLIENT_ID) p.setProperty('SIJIL_GOOGLE_CLIENT_ID', s.SIJIL_GOOGLE_CLIENT_ID);
     // SIJIL_RELEASE_APPROVED remains absent. Do not create mappings or issuance rows here.
     SpreadsheetApp.flush();
     console.log('Persediaan sijil selesai. Akses kekal TUTUP.');
