@@ -14,8 +14,8 @@ function sijilDriveId_(value) {
 function sijilCertificate_(data) {
   if (sijilStatus_().statusSijil !== 'BUKA') return { success: false, message: 'Akses sijil digital belum dibuka.' };
   if (!data || typeof data.noBadan !== 'string' || data.noBadan.length > 30) return sijilUnavailable_();
-  const no = normalizeNoBadan(data.noBadan);
-  if (!/^(G\/)?\d{4,8}$/.test(no)) return sijilUnavailable_();
+  const no = normalizeNoBadan(data.noBadan).replace('/', '');
+  if (!/^G?\d{4,8}$/.test(no)) return sijilUnavailable_();
   const sheet = getDatabase().getSheetByName('Kehadiran');
   if (!sheet) return sijilUnavailable_();
   const range = sheet.getDataRange();
@@ -25,7 +25,7 @@ function sijilCertificate_(data) {
   const required = ['NO BADAN', 'LAYAK SIJIL', 'TARIKH', 'MASA', 'LINK SIJIL'];
   if (required.some(h => headers.filter(v => v === h).length !== 1)) return sijilUnavailable_();
   const col = h => headers.indexOf(h);
-  const matches = rows.slice(1).map((r,i) => ({r, row:i+2})).filter(v => normalizeNoBadan(v.r[col('NO BADAN')]) === no);
+  const matches = rows.slice(1).map((r,i) => ({r, row:i+2})).filter(v => normalizeNoBadan(v.r[col('NO BADAN')]).replace('/', '') === no);
   if (matches.length !== 1) return sijilUnavailable_();
   const found = matches[0], r = found.r;
   if (String(r[col('LAYAK SIJIL')]).trim().toUpperCase() !== 'YA' || !r[col('TARIKH')] || !r[col('MASA')]) return sijilUnavailable_();
