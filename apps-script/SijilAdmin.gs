@@ -43,3 +43,31 @@ function sijilTestDummy(){
  console.log('LULUS: padanan, tiada rekod, rekod berganda, tidak layak, pautan kosong dan TUTUP. Tiada data sebenar diubah.');
  }finally{getSettings=originalSettings;getDatabase=originalDatabase;}
 }
+/** Read-only audit; test settings affect only this editor execution. */
+function sijilAuditLinks(){
+ const settings=getSettings();if(settings.STATUS_SIJIL!=='TUTUP')throw new Error('Audit memerlukan TUTUP.');
+ const originalSettings=getSettings;
+ const sheet=getDatabase().getSheetByName('Kehadiran'),rows=sheet.getDataRange().getDisplayValues();
+ const headers=rows.shift().map(v=>String(v).trim().toUpperCase());
+ const noCol=headers.indexOf('NO BADAN'),linkCol=headers.indexOf('LINK SIJIL');
+ if([noCol,linkCol].some(v=>v<0))throw new Error('Tajuk lajur tidak lengkap.');
+ let filled=0,passed=0;const problems=[],seen=new Set();
+ try{
+ getSettings=()=>Object.assign({},settings,{STATUS_SIJIL:'BUKA'});
+ rows.forEach((row,i)=>{
+ if(!String(row[linkCol]||'').trim())return;filled++;
+ try{
+ const no=normalizeNoBadan(row[noCol]),result=sijilCertificate_({noBadan:no});
+ if(!result.success)throw new Error('Padanan/kelayakan/pautan tidak sah');
+ const id=sijilDriveId_(result.viewUrl);if(seen.has(id))throw new Error('Pautan berulang');seen.add(id);
+ const file=DriveApp.getFileById(id);
+ if(file.isTrashed()||file.getMimeType()!=='application/pdf')throw new Error('Bukan PDF aktif');
+ if(!file.getName().toUpperCase().includes(no.replace('/','')))throw new Error('No Badan tidak sepadan dengan nama fail');
+ if(![DriveApp.Access.ANYONE_WITH_LINK,DriveApp.Access.ANYONE].includes(file.getSharingAccess()))throw new Error('Perkongsian belum dibuka');
+ passed++;
+ }catch(e){problems.push('Baris '+(i+2)+': '+e.message);}
+ });
+ console.log('AUDIT: '+filled+' pautan diisi; '+passed+' lulus; '+problems.length+' perlu semakan. STATUS_SIJIL kekal TUTUP.');
+ problems.forEach(v=>console.log(v));
+ }finally{getSettings=originalSettings;}
+}
