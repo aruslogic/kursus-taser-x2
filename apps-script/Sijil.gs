@@ -1,4 +1,4 @@
-/** Isolated certificate module. No public template/file IDs or participant search. */
+/** Certificate lookup by No Badan, explicitly approved by owner. Storage remains private. */
 function sijilStatus_() {
   const s = getSettings();
   const approved = PropertiesService.getScriptProperties().getProperty('SIJIL_RELEASE_APPROVED') === 'YA';
@@ -28,7 +28,7 @@ function sijilEligible_(rows, no) {
 }
 
 function sijilRate_() {
-  // Global budget before identity verification prevents unbounded tokeninfo requests.
+  // Limit the shared request budget before participant/file reads.
   const lock = LockService.getScriptLock(); lock.waitLock(5000);
   try {
     const cache = CacheService.getScriptCache();
@@ -39,29 +39,19 @@ function sijilRate_() {
   } finally { lock.releaseLock(); }
 }
 
-function sijilIdentity_(token) {
-  const client = PropertiesService.getScriptProperties().getProperty('SIJIL_GOOGLE_CLIENT_ID');
-  if (!client || typeof token !== 'string' || token.length > 4096 || !/^[\w.-]+$/.test(token)) return sijilDeny_();
-  // Google verifies the signature. Never decode a JWT and trust its claims locally.
-  const response = UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(token),
-    { muteHttpExceptions: true, followRedirects: false });
-  if (response.getResponseCode() !== 200) return sijilDeny_();
-  const claims = JSON.parse(response.getContentText());
-  if (claims.aud !== client || !['accounts.google.com', 'https://accounts.google.com'].includes(claims.iss) ||
-      Number(claims.exp) <= Date.now() / 1000 || !/^\d+$/.test(String(claims.sub)) ||
-      !(claims.email_verified === true || claims.email_verified === 'true')) return sijilDeny_();
-  return String(claims.sub);
+function sijilNoBadan_(data) {
+  if (!data || typeof data.noBadan !== 'string' || data.noBadan.length > 30) return sijilDeny_();
+  const no = normalizeNoBadan(data.noBadan);
+  if (!/^[A-Z0-9]{1,20}$/.test(no)) return sijilDeny_();
+  return no;
 }
 
 function sijilCertificate_(data) {
-  // Closed gate BEFORE reads of identity, attendance, files or bytes.
+  // Closed gate BEFORE attendance, files or bytes.
   if (sijilStatus_().statusSijil !== 'BUKA') return { success: false, message: 'Akses sijil digital belum dibuka.' };
   sijilRate_();
-  const sub = sijilIdentity_(data.credential);
-  const access = sijilRows_('Sijil_Akses').filter(r => r.GOOGLE_SUB === sub && r.AKTIF === 'YA');
-  if (access.length !== 1) return sijilDeny_();
-  const no = normalizeNoBadan(access[0]['NO BADAN']);
-  // The authenticated subject chooses the record; client-supplied No. Badan is ignored.
+  const no = sijilNoBadan_(data);
+  // Owner accepts that knowing a participant's No Badan permits certificate access.
   const attendance = sijilEligible_(sijilRows_('Kehadiran'), no);
   const s = getSettings();
   const records = sijilRows_('Sijil_Rekod').filter(r => normalizeNoBadan(r['NO BADAN']) === no &&
@@ -82,7 +72,7 @@ function sijilCertificate_(data) {
 
 function sijilPrivate_(item) {
   // Fail closed on public/domain links and on any explicit collaborators.
-  // Intended storage owner is the Apps Script deployer; recipients receive bytes only after auth.
+  // Storage owner is the deployer; recipients receive bytes after eligibility and release checks.
   if (item.getSharingAccess() !== DriveApp.Access.PRIVATE || item.getViewers().length || item.getEditors().length) return sijilDeny_();
 }
 
