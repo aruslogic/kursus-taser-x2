@@ -1,13 +1,13 @@
 (() => {
   'use strict';
   const el = id => document.getElementById(id);
-  let pdfUrl = null, credential = null, busy = false;
+  let pdfUrl = null, busy = false;
   function clear() {
     if (pdfUrl) URL.revokeObjectURL(pdfUrl);
-    pdfUrl = null; credential = null;
+    pdfUrl = null;
     el('sijilResult').hidden = true;
     ['sijilView', 'sijilDownload'].forEach(id => el(id).removeAttribute('href'));
-    el('sijilRetry').hidden = true;
+
   }
   async function request(data) {
     const controller = new AbortController();
@@ -22,12 +22,18 @@
       return result;
     } finally { clearTimeout(timer); }
   }
-  async function obtain() {
-    if (busy || !credential) return;
+  async function obtain(event) {
+    event.preventDefault();
+    if (busy) return;
+    clear();
+    const noBadan = el('sijilNoBadan').value.trim();
+    if (!/^[A-Za-z0-9 ]{1,30}$/.test(noBadan)) {
+      el('sijilMessage').textContent = 'Sila masukkan No Badan yang sah.'; return;
+    }
     busy = true; el('sijilRetry').disabled = true;
     el('sijilMessage').textContent = 'Sedang menyemak sijil...';
     try {
-      const result = await request({ action: 'sijil-certificate', credential });
+      const result = await request({ action: 'sijil-certificate', noBadan });
       if (typeof result.pdf !== 'string' || result.pdf.length > 21000000) throw new Error();
       const bytes = Uint8Array.from(atob(result.pdf), c => c.charCodeAt(0));
       if (String.fromCharCode(...bytes.slice(0, 5)) !== '%PDF-') throw new Error();
@@ -35,7 +41,7 @@
       pdfUrl = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
       el('sijilView').href = pdfUrl; el('sijilDownload').href = pdfUrl;
       el('sijilResult').hidden = false;
-      el('sijilMessage').textContent = 'Sijil tersedia untuk akaun anda.';
+      el('sijilMessage').textContent = 'Sijil tersedia.';
     } catch {
       if (pdfUrl) URL.revokeObjectURL(pdfUrl); pdfUrl = null;
       el('sijilResult').hidden = true;
@@ -46,23 +52,15 @@
     if (pdfUrl) window.open(pdfUrl, '_blank', 'noopener,noreferrer');
   });
   el('sijilClear').addEventListener('click', () => { clear(); location.reload(); });
-  el('sijilRetry').addEventListener('click', obtain);
+  el('sijilForm').addEventListener('submit', obtain);
   window.addEventListener('pagehide', clear);
   async function init() {
-    if (!SIJIL_CONFIG.enabled || !SIJIL_CONFIG.googleClientId) return;
+    if (!SIJIL_CONFIG.enabled) return;
     try {
       const status = await request({ action: 'sijil-status' });
       if (status.statusSijil !== 'BUKA') return;
-      const script = document.createElement('script'); script.src = 'https://accounts.google.com/gsi/client';
-      script.onload = () => {
-        google.accounts.id.initialize({ client_id: SIJIL_CONFIG.googleClientId, auto_select: false,
-          callback: async response => { credential = response.credential; el('sijilRetry').hidden = false; await obtain(); } });
-        el('sijilLogin').hidden = false;
-        el('sijilMessage').textContent = 'Log masuk menggunakan akaun Google yang disahkan oleh urus setia.';
-        google.accounts.id.renderButton(el('sijilLogin'), { theme: 'outline', size: 'large' });
-      };
-      script.onerror = () => { el('sijilMessage').textContent = 'Log masuk tidak tersedia. Sila cuba lagi kemudian.'; };
-      document.head.appendChild(script);
+      el('sijilForm').hidden = false;
+      el('sijilMessage').textContent = 'Masukkan No Badan untuk menyemak sijil anda.';
     } catch { /* Fail closed; no lookup or participant data. */ }
   }
   init();
