@@ -5,6 +5,7 @@
   function clear() {
     viewUrl = null;
     el('sijilResult').hidden = true;
+    ['sijilPkt', 'sijilBodyNumber', 'sijilName', 'sijilDivision'].forEach(id => el(id).textContent = '');
     ['sijilView', 'sijilDownload'].forEach(id => el(id).removeAttribute('href'));
 
   }
@@ -35,6 +36,12 @@
       const result = await request({ action: 'sijil-certificate', noBadan });
       if (!/^https:\/\/drive\.google\.com\/file\/d\/[A-Za-z0-9_-]{10,200}\/view$/.test(result.viewUrl) ||
           !/^https:\/\/drive\.google\.com\/uc\?export=download&id=[A-Za-z0-9_-]{10,200}$/.test(result.downloadUrl)) throw new Error();
+      const participant = result.participant;
+      if (!participant || ['pkt', 'noBadan', 'nama', 'bahagian'].some(key => typeof participant[key] !== 'string')) throw new Error();
+      el('sijilPkt').textContent = participant.pkt || '-';
+      el('sijilBodyNumber').textContent = participant.noBadan;
+      el('sijilName').textContent = participant.nama;
+      el('sijilDivision').textContent = participant.bahagian || '-';
       viewUrl = result.viewUrl;
       el('sijilView').href = viewUrl; el('sijilDownload').href = result.downloadUrl;
       el('sijilResult').hidden = false;
