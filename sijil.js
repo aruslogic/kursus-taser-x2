@@ -1,10 +1,9 @@
 (() => {
   'use strict';
   const el = id => document.getElementById(id);
-  let pdfUrl = null, busy = false;
+  let viewUrl = null, busy = false;
   function clear() {
-    if (pdfUrl) URL.revokeObjectURL(pdfUrl);
-    pdfUrl = null;
+    viewUrl = null;
     el('sijilResult').hidden = true;
     ['sijilView', 'sijilDownload'].forEach(id => el(id).removeAttribute('href'));
 
@@ -26,30 +25,28 @@
     event.preventDefault();
     if (busy) return;
     clear();
-    const noBadan = el('sijilNoBadan').value.trim();
-    if (!/^[A-Za-z0-9 ]{1,30}$/.test(noBadan)) {
+    const noBadan = el('sijilNoBadan').value.trim().replace(/\s+/g, '');
+    if (!/^(G\/)?\d{4,8}$/i.test(noBadan)) {
       el('sijilMessage').textContent = 'Sila masukkan No Badan yang sah.'; return;
     }
     busy = true; el('sijilRetry').disabled = true;
     el('sijilMessage').textContent = 'Sedang menyemak sijil...';
     try {
       const result = await request({ action: 'sijil-certificate', noBadan });
-      if (typeof result.pdf !== 'string' || result.pdf.length > 21000000) throw new Error();
-      const bytes = Uint8Array.from(atob(result.pdf), c => c.charCodeAt(0));
-      if (String.fromCharCode(...bytes.slice(0, 5)) !== '%PDF-') throw new Error();
-      if (pdfUrl) URL.revokeObjectURL(pdfUrl);
-      pdfUrl = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
-      el('sijilView').href = pdfUrl; el('sijilDownload').href = pdfUrl;
+      if (!/^https:\/\/drive\.google\.com\/file\/d\/[A-Za-z0-9_-]{10,200}\/view$/.test(result.viewUrl) ||
+          !/^https:\/\/drive\.google\.com\/uc\?export=download&id=[A-Za-z0-9_-]{10,200}$/.test(result.downloadUrl)) throw new Error();
+      viewUrl = result.viewUrl;
+      el('sijilView').href = viewUrl; el('sijilDownload').href = result.downloadUrl;
       el('sijilResult').hidden = false;
       el('sijilMessage').textContent = 'Sijil tersedia.';
     } catch {
-      if (pdfUrl) URL.revokeObjectURL(pdfUrl); pdfUrl = null;
+      viewUrl = null;
       el('sijilResult').hidden = true;
-      el('sijilMessage').textContent = 'Sijil tidak tersedia. Sila hubungi urus setia.';
+      el('sijilMessage').textContent = 'Sijil anda belum tersedia. Sila hubungi urus setia.';
     } finally { busy = false; el('sijilRetry').disabled = false; }
   }
   el('sijilPrint').addEventListener('click', () => {
-    if (pdfUrl) window.open(pdfUrl, '_blank', 'noopener,noreferrer');
+    if (viewUrl) window.open(viewUrl, '_blank', 'noopener,noreferrer');
   });
   el('sijilClear').addEventListener('click', () => { clear(); location.reload(); });
   el('sijilForm').addEventListener('submit', obtain);
