@@ -52,7 +52,6 @@
   el('sijilForm').addEventListener('submit', obtain);
   window.addEventListener('pagehide', clear);
   async function init() {
-    if (!SIJIL_CONFIG.enabled) return;
     try {
       const status = await request({ action: 'sijil-status' });
       if (status.statusSijil !== 'BUKA') return;
