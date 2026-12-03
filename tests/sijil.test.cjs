@@ -1,60 +1,19 @@
-const { test } = require('node:test');
-const assert = require('node:assert/strict');
-const vm = require('node:vm');
-const fs = require('node:fs');
-const code = fs.readFileSync(__dirname + '/../apps-script/Sijil.gs', 'utf8');
-const headers = ['PKT', 'NO BADAN', 'NAMA', 'TARIKH', 'MASA', 'KATEGORI PESERTA', 'LAYAK SIJIL'];
-const participant = {PKT:'KPL', 'NO BADAN':'999999', NAMA:'PESERTA DUMMY', TARIKH:'02/12/2026', MASA:'09:00', 'KATEGORI PESERTA':'BERJADUAL', 'LAYAK SIJIL':'YA'};
-function context(settings = {}, props = {}) {
-  const c = { getSettings: () => settings, PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k] ?? null})},
-    normalizeNoBadan: v=>String(v || '').trim().toUpperCase().replace(/\s/g,''), console, Uint8Array,
-    getDatabase:()=>{throw new Error('Unexpected private data read');} };
-  vm.createContext(c); vm.runInContext(code,c); return c;
+const {test}=require('node:test');
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const code=fs.readFileSync(__dirname+'/../apps-script/Sijil.gs','utf8');
+const id='DUMMY_FILE_1234567890';
+const headers=['NO BADAN','LAYAK SIJIL','TARIKH','MASA','LINK SIJIL'];
+const row=['099999','YA','03/12/2026','09:00','https://drive.google.com/file/d/'+id+'/view?usp=sharing'];
+function setup(rows=[headers,row],status='BUKA',rich=null){
+ let reads=0;
+ const sheet={getDataRange:()=>({getDisplayValues:()=>rows}),getRange:()=>({getRichTextValue:()=>rich})};
+ const c={getSettings:()=>({STATUS_SIJIL:status}),normalizeNoBadan:v=>String(v||'').trim().toUpperCase().replace(/\s+/g,''),getDatabase:()=>{reads++;return {getSheetByName:()=>sheet}}};
+ vm.createContext(c);vm.runInContext(code,c);return {c,reads:()=>reads};
 }
-test('missing, TUTUP, and BUKA without release approval all deny before private reads',()=>{
-  for(const settings of [{},{STATUS_SIJIL:'TUTUP'},{STATUS_SIJIL:'BUKA',SIJIL_AKSES_DILULUSKAN:'YA',SIJIL_PENGELUARAN_DILULUSKAN:'YA'}]){
-    const c=context(settings); assert.equal(c.sijilStatus_().statusSijil,'TUTUP');
-    assert.equal(c.sijilCertificate_({noBadan:'999999'}).success,false);
-  }
-});
-test('attendance requires unique row, attendance date/time, eligible flag and valid category',()=>{
-  const c=context(); assert.equal(c.sijilEligible_([participant],'999999').NAMA,'PESERTA DUMMY');
-  assert.equal(c.sijilEligible_([{...participant,'KATEGORI PESERTA':'TAMBAHAN'}],'999999').NAMA,'PESERTA DUMMY');
-  for(const rows of [[],[participant,participant],[{...participant,'LAYAK SIJIL':'TIDAK'}],[{...participant,MASA:''}],
-    [{...participant,TARIKH:''}],[{...participant,'KATEGORI PESERTA':'PEMEGANG SIJIL'}]]) assert.throws(()=>c.sijilEligible_(rows,'999999'));
-});
-test('No Badan input is bounded and malformed input fails before data reads',()=>{
-  const c=context();
-  assert.equal(c.sijilNoBadan_({noBadan:' 999999 '}),'999999');
-  for (const data of [null,{}, {noBadan:999999}, {noBadan:''}, {noBadan:'<script>'}, {noBadan:'X'.repeat(31)}])
-    assert.throws(()=>c.sijilNoBadan_(data));
-});
-test('lookup uses selected No Badan, never Google mapping or client file ID',()=>{
-  const c=context(); c.sijilStatus_=()=>({statusSijil:'BUKA'}); c.sijilRate_=()=>{};
-  const reads=[];
-  c.sijilRows_=name=>{reads.push(name); return name==='Kehadiran' ? [participant] : [];};
-  assert.throws(()=>c.sijilCertificate_({noBadan:'999999',fileId:'untrusted',credential:'ignored'}));
-  assert.deepEqual(reads,['Kehadiran','Sijil_Rekod']);
-  reads.length=0;
-  assert.throws(()=>c.sijilCertificate_({noBadan:'000000'}));
-  assert.deepEqual(reads,['Kehadiran']);
-});
-
-test('private storage rejects public and collaborated resources',()=>{
-  const c=context(); c.DriveApp={Access:{PRIVATE:'PRIVATE'}};
-  for(const item of [{getSharingAccess:()=> 'ANYONE'}, {getSharingAccess:()=> 'PRIVATE',getViewers:()=>[{}]},
-    {getSharingAccess:()=> 'PRIVATE',getViewers:()=>[],getEditors:()=>[{}]}]) assert.throws(()=>c.sijilPrivate_(item));
-});
-test('renderer embeds exact Times New Roman Bold, centers normal and long names, preserves page',async()=>{
-  if(!process.env.SIJIL_TEST_TEMPLATE || !process.env.SIJIL_TEST_FONT) throw new Error('Set private test template and font paths.');
-  const c=context(); c.PDFLib=require('pdf-lib'); c.fontkit=require('@pdf-lib/fontkit');
-  const template=fs.readFileSync(process.env.SIJIL_TEST_TEMPLATE), font=fs.readFileSync(process.env.SIJIL_TEST_FONT);
-  for(const [i,text] of ['KPL 999999 PESERTA DUMMY','KPL 999999 PESERTA DUMMY NAMA SANGAT PANJANG BIN PESERTA DUMMY NAMA PANJANG'].entries()) {
-    const bytes=await c.sijilRender_(template,font,text);
-    const pdf=await c.PDFLib.PDFDocument.load(bytes);
-    assert.equal(pdf.getPageCount(),1); assert.ok(Math.abs(pdf.getPage(0).getWidth()-595.276)<1);
-    if(process.env.SIJIL_TEST_OUTPUT) fs.writeFileSync(process.env.SIJIL_TEST_OUTPUT+'/dummy-'+i+'.pdf',bytes);
-  }
-  await assert.rejects(()=>c.sijilRender_(template,font,'X'.repeat(220)),/terlalu panjang/);
-  await assert.rejects(()=>c.sijilRender_(template,font,'DUMMY\nINJECTION'),/tidak sah/);
-});
+test('TUTUP denies before private reads',()=>{const x=setup(undefined,'TUTUP');assert.equal(x.c.sijilCertificate_({noBadan:'099999'}).success,false);assert.equal(x.reads(),0)});
+test('eligible unique lookup returns only canonical Drive links',()=>{const {c}=setup();const r=c.sijilCertificate_({noBadan:' 099999 ',fileId:'ignored'});assert.equal(r.viewUrl,'https://drive.google.com/file/d/'+id+'/view');assert.equal(r.downloadUrl,'https://drive.google.com/uc?export=download&id='+id);assert.deepEqual(Object.keys(r).sort(),['downloadUrl','success','viewUrl'])});
+test('G/ body numbers and leading zeros are preserved',()=>{const r=[...row];r[0]='G/012345';assert.equal(setup([headers,r]).c.sijilCertificate_({noBadan:'g/012345'}).success,true)});
+test('missing, duplicate, ineligible, no attendance or no link deny',()=>{for(const rows of [[headers],[headers,row,row],...[1,2,3,4].map(i=>{const r=[...row];r[i]='';return [headers,r]})]) assert.equal(setup(rows).c.sijilCertificate_({noBadan:'099999'}).success,false)});
+test('malformed No Badan and headers deny',()=>{for(const d of [null,{}, {noBadan:99999},{noBadan:'<script>'},{noBadan:'1'.repeat(31)}])assert.equal(setup().c.sijilCertificate_(d).success,false);assert.equal(setup([headers.slice(0,4),row]).c.sijilCertificate_({noBadan:'099999'}).success,false)});
+test('only exact HTTPS Drive file links accepted',()=>{const c=setup().c;for(const v of ['javascript:alert(1)','https://evil.example/file/d/'+id,'https://drive.google.com.evil.example/file/d/'+id,'http://drive.google.com/file/d/'+id,'https://drive.google.com/drive/folders/'+id])assert.equal(c.sijilDriveId_(v),null);for(const v of ['https://drive.google.com/open?id='+id,'https://drive.google.com/uc?export=download&id='+id])assert.equal(c.sijilDriveId_(v),id)});
+test('rich cell hyperlink supported',()=>{const r=[...row];r[4]='Sijil';const rich={getLinkUrl:()=>row[4]};assert.equal(setup([headers,r],'BUKA',rich).c.sijilCertificate_({noBadan:'099999'}).success,true)});
