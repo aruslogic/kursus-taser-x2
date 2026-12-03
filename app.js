@@ -174,79 +174,6 @@ function setBusy(button, state, loadingText) {
 
 
 /* =================================
-   PENGESAHAN GPS
-================================= */
-
-async function getGPS() {
-
-    if (!courseSettings) {
-        await loadCourseStatus();
-    }
-
-    if (!courseSettings.gpsAktif) {
-        return {};
-    }
-
-    if (!navigator.geolocation) {
-        throw new Error(
-            "Peranti anda tidak menyokong GPS."
-        );
-    }
-
-    showMessage("Sedang mendapatkan lokasi anda...");
-
-    return new Promise((resolve, reject) => {
-
-        navigator.geolocation.getCurrentPosition(
-
-            position => {
-
-                resolve({
-                    latitude: position.coords.latitude,
-                    longitude: position.coords.longitude,
-                    accuracy: position.coords.accuracy
-                });
-
-            },
-
-            error => {
-
-                let message =
-                    "Lokasi tidak dapat diperoleh.";
-
-                if (error.code === 1) {
-
-                    message =
-                        "Sila benarkan akses lokasi pada browser anda.";
-
-                } else if (error.code === 2) {
-
-                    message =
-                        "Lokasi tidak tersedia. Sila aktifkan GPS.";
-
-                } else if (error.code === 3) {
-
-                    message =
-                        "Semakan lokasi mengambil masa terlalu lama. Sila cuba lagi.";
-                }
-
-                reject(new Error(message));
-
-            },
-
-            {
-                enableHighAccuracy: true,
-                timeout: 20000,
-                maximumAge: 0
-            }
-
-        );
-
-    });
-}
-
-
-/* =================================
    KAWALAN PAPARAN KEHADIRAN
 ================================= */
 
@@ -327,24 +254,13 @@ async function searchParticipant(event) {
 
     try {
 
-        await loadCourseStatus();
-
-        if (
-            courseSettings.statusKehadiran !== "BUKA"
-        ) {
-            throw new Error(
-                "Pendaftaran kehadiran ditutup."
-            );
-        }
-
-        const gps = await getGPS();
+        // Server checks the current registration status in this same request.
 
         showMessage("Sedang menyemak maklumat...");
 
         const result = await apiPost({
             action: "search",
-            noBadan: noBadan,
-            ...gps
+            noBadan: noBadan
         });
 
         selectedParticipant = result;
@@ -430,23 +346,12 @@ async function registerParticipant(manual = false) {
 
     try {
 
-        await loadCourseStatus();
-
-        if (
-            courseSettings.statusKehadiran !== "BUKA"
-        ) {
-            throw new Error(
-                "Pendaftaran kehadiran ditutup."
-            );
-        }
-
-        const gps = await getGPS();
+        // Server checks the current registration status in this same request.
 
         showMessage("Sedang merekodkan kehadiran...");
 
         const result = await apiPost({
-            ...data,
-            ...gps
+            ...data
         });
 
         hideMessage();
