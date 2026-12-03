@@ -23,3 +23,23 @@ function sijilPrepareLinks() {
   SpreadsheetApp.flush();
   console.log('LINK SIJIL tersedia. Modul lama dinyahaktifkan. Status kekal TUTUP.');
 }
+/** Dummy-only verification; does not edit Sheets or share Drive files. */
+function sijilTestDummy(){
+ const originalSettings=getSettings, originalDatabase=getDatabase;
+ let reads=0, state='BUKA';
+ const headers=['NO BADAN','LAYAK SIJIL','TARIKH','MASA','LINK SIJIL'];
+ const row=['099999','YA','03/12/2026','09:00','https://drive.google.com/file/d/DUMMY_FILE_1234567890/view'];
+ let rows=[headers,row];
+ const check=(ok)=>{if(!ok)throw new Error('Ujian dummy gagal.');};
+ try{
+ getSettings=()=>({STATUS_SIJIL:state});
+ getDatabase=()=>{reads++;return {getSheetByName:()=>({getDataRange:()=>({getDisplayValues:()=>rows}),getRange:()=>({getRichTextValue:()=>null})})};};
+ check(sijilCertificate_({noBadan:'099999'}).viewUrl===row[4]);
+ check(!sijilCertificate_({noBadan:'000000'}).success);
+ rows=[headers,row,row];check(!sijilCertificate_({noBadan:'099999'}).success);
+ rows=[headers,[...row]];rows[1][1]='TIDAK';check(!sijilCertificate_({noBadan:'099999'}).success);
+ rows=[headers,[...row]];rows[1][4]='';check(!sijilCertificate_({noBadan:'099999'}).success);
+ state='TUTUP';reads=0;check(!sijilCertificate_({noBadan:'099999'}).success && reads===0);
+ console.log('LULUS: padanan, tiada rekod, rekod berganda, tidak layak, pautan kosong dan TUTUP. Tiada data sebenar diubah.');
+ }finally{getSettings=originalSettings;getDatabase=originalDatabase;}
+}
