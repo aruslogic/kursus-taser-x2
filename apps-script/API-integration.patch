@@ -1,0 +1,10 @@
+Apply only these routes to the existing API.gs; do not replace existing handlers.
+
+After const action = e.parameter.action || "status"; inside doGet:
+    if (action === "sijil-status") return jsonResponse(sijilStatus_());
+
+After const data = JSON.parse(e.postData.contents); inside doPost:
+    if (data.action === "sijil-status") return jsonResponse(sijilStatus_());
+    if (data.action === "sijil-certificate") return jsonResponse(sijilCertificate_(data));
+
+Never route sijilGenerateApprovedBatch or sijilRender_ to public requests.

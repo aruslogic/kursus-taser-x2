@@ -1,0 +1,9 @@
+node_modules/
+private/
+*.pdf
+*.ttf
+*.otf
+*.png
+.clasp.json
+.clasprc.json
+apps-script/PdfRuntime.gs
