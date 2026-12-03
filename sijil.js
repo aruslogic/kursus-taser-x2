@@ -26,7 +26,7 @@
     if (busy) return;
     clear();
     const noBadan = el('sijilNoBadan').value.trim().replace(/\s+/g, '');
-    if (!/^(G\/)?\d{4,8}$/i.test(noBadan)) {
+    if (!/^(G\/?)?\d{4,8}$/i.test(noBadan)) {
       el('sijilMessage').textContent = 'Sila masukkan No Badan yang sah.'; return;
     }
     busy = true; el('sijilRetry').disabled = true;
