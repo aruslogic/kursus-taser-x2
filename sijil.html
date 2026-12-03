@@ -5,7 +5,9 @@
 <header class="page-header"><a href="index.html" class="back-link">&#8249; Kembali</a><span>IPD KLIA</span></header>
 <section class="page-title"><p class="eyebrow-small">KURSUS TASER X2</p><h1>Sijil Digital</h1><p>Lihat, muat turun dan cetak sijil</p></section>
 <section class="form-panel"><h2>Status sijil</h2><p id="sijilMessage" class="form-note" role="status" aria-live="polite">Akses sijil digital belum dibuka. Sila hubungi urus setia.</p>
-<div id="sijilLogin" hidden></div><button id="sijilRetry" class="btn-primary" hidden>Semak semula</button></section>
+<form id="sijilForm" hidden><label for="sijilNoBadan">No Badan</label>
+<input id="sijilNoBadan" name="noBadan" type="text" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+<button id="sijilRetry" class="btn-primary" type="submit">Semak sijil</button></form></section>
 <section id="sijilResult" class="form-panel" hidden><h2>Sijil tersedia</h2><div class="note-actions">
 <a id="sijilView" class="note-action primary" target="_blank" rel="noopener noreferrer">Lihat</a>
 <a id="sijilDownload" class="note-action" download="Sijil.pdf">Muat turun</a>
