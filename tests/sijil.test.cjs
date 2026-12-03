@@ -23,21 +23,23 @@ test('attendance requires unique row, attendance date/time, eligible flag and va
   for(const rows of [[],[participant,participant],[{...participant,'LAYAK SIJIL':'TIDAK'}],[{...participant,MASA:''}],
     [{...participant,TARIKH:''}],[{...participant,'KATEGORI PESERTA':'PEMEGANG SIJIL'}]]) assert.throws(()=>c.sijilEligible_(rows,'999999'));
 });
-test('Google claims reject wrong audience, expired and unverified identities',()=>{
-  const c=context({}, {SIJIL_GOOGLE_CLIENT_ID:'dummy-client'});
-  const valid={aud:'dummy-client',iss:'https://accounts.google.com',exp:Math.floor(Date.now()/1000)+300,sub:'123456789',email_verified:'true'};
-  for(const claims of [{...valid,aud:'other'},{...valid,exp:1},{...valid,email_verified:'false'},{...valid,iss:'evil.example'}]){
-    c.UrlFetchApp={fetch:()=>({getResponseCode:()=>200,getContentText:()=>JSON.stringify(claims)})};
-    assert.throws(()=>c.sijilIdentity_('dummy.token.value'));
-  }
-  c.UrlFetchApp={fetch:()=>({getResponseCode:()=>200,getContentText:()=>JSON.stringify(valid)})};
-  assert.equal(c.sijilIdentity_('dummy.token.value'),'123456789');
+test('No Badan input is bounded and malformed input fails before data reads',()=>{
+  const c=context();
+  assert.equal(c.sijilNoBadan_({noBadan:' 999999 '}),'999999');
+  for (const data of [null,{}, {noBadan:999999}, {noBadan:''}, {noBadan:'<script>'}, {noBadan:'X'.repeat(31)}])
+    assert.throws(()=>c.sijilNoBadan_(data));
 });
-test('body number cannot select another participant; no mapping denies',()=>{
-  const c=context(); c.sijilStatus_=()=>({statusSijil:'BUKA'}); c.sijilRate_=()=>{}; c.sijilIdentity_=()=> '111';
-  c.sijilRows_=name=> name==='Sijil_Akses' ? [] : [participant];
-  assert.throws(()=>c.sijilCertificate_({noBadan:'999999',credential:'dummy'}));
+test('lookup uses selected No Badan, never Google mapping or client file ID',()=>{
+  const c=context(); c.sijilStatus_=()=>({statusSijil:'BUKA'}); c.sijilRate_=()=>{};
+  const reads=[];
+  c.sijilRows_=name=>{reads.push(name); return name==='Kehadiran' ? [participant] : [];};
+  assert.throws(()=>c.sijilCertificate_({noBadan:'999999',fileId:'untrusted',credential:'ignored'}));
+  assert.deepEqual(reads,['Kehadiran','Sijil_Rekod']);
+  reads.length=0;
+  assert.throws(()=>c.sijilCertificate_({noBadan:'000000'}));
+  assert.deepEqual(reads,['Kehadiran']);
 });
+
 test('private storage rejects public and collaborated resources',()=>{
   const c=context(); c.DriveApp={Access:{PRIVATE:'PRIVATE'}};
   for(const item of [{getSharingAccess:()=> 'ANYONE'}, {getSharingAccess:()=> 'PRIVATE',getViewers:()=>[{}]},
