@@ -238,7 +238,7 @@ async function searchParticipant(event) {
         .toUpperCase()
         .replace(/\s+/g, "");
 
-    if (!/^(G\/)?\d{4,8}$/.test(noBadan)) {
+    if (!/^([GS]\/?)?\d{4,8}$/.test(noBadan)) {
 
         showMessage(
             "Sila masukkan No. Badan yang sah.",
