@@ -7,24 +7,62 @@
   <title>Tetapan Kursus | IPD KLIA</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg">
+  <script src="app.js?v=github-admin" defer></script>
   <style>
-    body { margin: 0; background: #151515; color: #f7f4eb; font: 16px/1.5 system-ui, sans-serif; }
-    main { max-width: 620px; margin: 0 auto; padding: 40px 20px; }
-    p { color: #f2c46a; }
-    a { display: inline-block; padding: 12px 16px; border-radius: 8px; background: #f2c46a; color: #151515; font-weight: 700; text-decoration: none; }
-    a:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+    *{box-sizing:border-box}body{margin:0;background:#151515;color:#f7f4eb;font:16px/1.5 system-ui,sans-serif}main{max-width:700px;margin:auto;padding:28px 20px 48px}
+    header p,#active{color:#f2c46a}h1{margin:0 0 20px;font-size:clamp(24px,5vw,34px);line-height:1.25}h2{font-size:21px;margin:0 0 12px}
+    section{background:#212121;border:1px solid #414141;border-radius:14px;margin:16px 0;padding:18px}
+    label{display:block;margin:12px 0 5px}input,select,button{min-height:44px;border-radius:8px;padding:9px 12px;font:inherit}
+    input,select{width:100%;color:#fff;background:#151515;border:1px solid #737373;color-scheme:dark}
+    button{margin-top:12px;background:#f2c46a;color:#151515;border:0;font-weight:700;cursor:pointer}button:disabled{opacity:.55;cursor:default}.secondary{background:#353535;color:#fff}
+    #status{min-height:24px;color:#f2c46a}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    table{width:100%;border-collapse:collapse}th,td{padding:8px 4px;border-bottom:1px solid #414141;text-align:right}th:first-child{text-align:left}
+    :focus-visible{outline:2px solid #fff;outline-offset:3px}@media(max-width:500px){.grid{grid-template-columns:1fr;gap:0}}
   </style>
 </head>
 <body>
-  <main>
-    <p>IPD KLIA · Pentadbir</p>
-    <h1>Tetapan Kursus</h1>
-    <a id="admin-panel" href="https://script.google.com/macros/s/AKfycbzACIbh-0zk1VUGW4Cw53nEKLR02P4eiT0CR9KQnw2npeYfCjNvfpMrXwNV5YJ8pBdc/exec?action=admin-code">Buka panel pentadbir</a>
-    <noscript><p>Tekan butang untuk terus ke tetapan kursus.</p></noscript>
-  </main>
-  <script>
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(console.error);
-    location.replace(document.getElementById('admin-panel').href);
-  </script>
+<main>
+  <header><p>IPD KLIA · Pentadbir</p><h1>KURSUS ELECTROSHOCK GUN CW (TASER X2)</h1></header>
+  <section id="login">
+    <h2>Log masuk pentadbir</h2>
+    <form id="login-form">
+      <label for="username">Nama pengguna</label>
+      <input id="username" name="username" autocomplete="username" maxlength="40" required>
+      <label for="password">Kata laluan</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" maxlength="128" required>
+      <button type="submit">Masuk</button>
+    </form>
+  </section>
+  <p id="status" role="status" aria-live="polite"></p>
+  <div id="panel" hidden>
+    <section>
+      <h2 id="active"></h2>
+      <form id="choose">
+        <label for="series">Nombor siri untuk disunting</label>
+        <input id="series" type="number" min="1" max="9999" step="1" required>
+        <button class="secondary" type="submit">Muat tetapan siri</button>
+      </form>
+      <form id="settings" hidden>
+        <h2 id="selected" style="margin-top:20px"></h2>
+        <div class="grid">
+          <div><label for="date">Tarikh kursus</label><input id="date" type="date" required></div>
+          <div><label for="location">Lokasi kursus</label><input id="location" maxlength="200" required></div>
+          <div><label for="attendance">Pendaftaran kehadiran</label><select id="attendance"><option value="TUTUP">Tutup</option><option value="BUKA">Buka</option></select></div>
+          <div><label for="certificate">Semakan sijil</label><select id="certificate"><option value="TUTUP">Tutup</option><option value="BUKA">Buka</option></select></div>
+        </div>
+        <button type="submit">Simpan tetapan</button>
+        <button id="activate" class="secondary" type="submit">Simpan dan aktifkan siri</button>
+      </form>
+    </section>
+    <section>
+      <h2>Kehadiran mengikut siri</h2>
+      <table>
+        <thead><tr><th scope="col">Siri</th><th scope="col">Hadir</th><th scope="col">Ada pautan sijil</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </section>
+    <button id="logout" class="secondary" type="button">Keluar</button>
+  </div>
+</main>
 </body>
 </html>
