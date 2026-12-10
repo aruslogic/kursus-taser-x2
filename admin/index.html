@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg">
   <link rel="stylesheet" href="../style.css">
-  <script src="app.js?v=stay-signed-in" defer></script>
+  <script src="app.js?v=attendance-only" defer></script>
   <style>
     *{box-sizing:border-box}body{margin:0;background:#151515;color:#f7f4eb;font:16px/1.5 system-ui,sans-serif}main{max-width:700px;margin:auto;padding:28px 20px 48px}
     header p,#active{color:#f2c46a}h1{margin:0 0 20px;font-size:clamp(24px,5vw,34px);line-height:1.25}h2{font-size:21px;margin:0 0 12px}
@@ -29,8 +29,10 @@
     .admin-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between}
     .attendance-count{font-size:clamp(44px,12vw,74px);line-height:1;font-weight:800;color:#f2c46a;font-variant-numeric:tabular-nums}
     .stat-label,#attendance-updated,#registration-note{color:#c1c1c1}
-    .attendance-cards{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-    .attendance-cards > div{padding:4px 0}
+    .attendance-summary{text-align:center;padding:22px 18px}
+    .settings-panel{margin:16px 0;padding:14px 18px;background:#212121;border:1px solid #414141;border-radius:14px}
+    .settings-panel summary{font-weight:700;cursor:pointer}
+    .settings-panel #active{margin:12px 0 0;font-size:14px}
     #attendance-updated{font-size:13px;margin:12px 0 0}
     #registration-note:empty,#status:empty{display:none}
   </style>
@@ -77,18 +79,16 @@
         </div>
         <p id="registration-note"></p>
       </section>
-      <section aria-labelledby="attendance-title">
+      <section class="attendance-summary" aria-labelledby="attendance-title">
         <h2 id="attendance-title">Kehadiran peserta</h2>
-        <div class="attendance-cards">
-          <div><div class="attendance-count" id="attendance-total">0</div><span class="stat-label">Peserta hadir</span></div>
-          <div><div class="attendance-count" id="certificate-total">0</div><span class="stat-label">Ada pautan sijil</span></div>
-        </div>
+        <div class="attendance-count" id="attendance-total">0</div>
+        <div class="stat-label">Peserta hadir</div>
         <p id="attendance-updated"></p>
       </section>
-      <div class="admin-actions"><button id="open-settings" class="secondary" type="button">Tetapan siri</button></div>
     </div>
-    <section id="settings-panel" hidden>
-      <h2 id="active"></h2>
+    <details id="settings-panel" class="settings-panel">
+      <summary>Tetapan siri</summary>
+      <p id="active"></p>
       <form id="choose">
         <label for="series">Nombor siri untuk disunting</label>
         <input id="series" type="number" min="1" max="9999" step="1" required>
@@ -105,8 +105,7 @@
         <button type="submit">Simpan tetapan</button>
         <button id="activate" class="secondary" type="submit">Simpan dan aktifkan siri</button>
       </form>
-      <button id="back-dashboard" class="secondary" type="button">Kembali ke kehadiran</button>
-    </section>
+    </details>
     <button id="logout" class="secondary" type="button">Keluar</button>
   </div>
 </main>
