@@ -2,10 +2,20 @@
 
 const API_URL = "https://script.google.com/macros/s/AKfycbzACIbh-0zk1VUGW4Cw53nEKLR02P4eiT0CR9KQnw2npeYfCjNvfpMrXwNV5YJ8pBdc/exec";
 const byId = id => document.getElementById(id);
+const REFRESH_INTERVAL_MS = 15000;
 const fields = ["date", "location", "attendance", "certificate"];
 let token = "";
 let active;
 let selected;
+let settingsActive;
+let foregroundBusy = false;
+let refreshing = false;
+let foregroundRevision = 0;
+let attendanceUpdatedAt;
+
+const updateTimeFormat = new Intl.DateTimeFormat("ms-MY", {
+  hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
+});
 
 function report(message) {
   byId("status").textContent = message;
@@ -15,6 +25,9 @@ function resetPanel() {
   token = "";
   active = undefined;
   selected = undefined;
+  settingsActive = undefined;
+  attendanceUpdatedAt = undefined;
+  byId("attendance-updated").textContent = "";
   byId("login-form").reset();
   byId("choose").reset();
   byId("settings").reset();
@@ -39,7 +52,7 @@ async function request(action, data = {}, session = token) {
   if (!response.ok) throw new Error("Sambungan ke pelayan gagal.");
   const result = await response.json();
   if (!result.success) {
-    if (result.message?.includes("Sesi tamat.")) resetPanel();
+    if (session && session === token && result.message?.includes("Sesi tamat.")) resetPanel();
     throw new Error(result.message || "Permintaan tidak dapat diproses.");
   }
   return result;
@@ -47,6 +60,8 @@ async function request(action, data = {}, session = token) {
 
 function showSummary(summary) {
   active = summary.active;
+  attendanceUpdatedAt = new Date();
+  byId("attendance-updated").textContent = "Dikemas kini " + updateTimeFormat.format(attendanceUpdatedAt);
   byId("active").textContent = "Siri " + active + " sedang aktif";
   byId("rows").replaceChildren(...summary.series.map(item => {
     const row = document.createElement("tr");
@@ -59,8 +74,29 @@ function showSummary(summary) {
   }));
 }
 
+async function refreshAttendance() {
+  if (!token || document.hidden || foregroundBusy || refreshing) return;
+  refreshing = true;
+  const session = token;
+  const revision = foregroundRevision;
+  const isCurrent = () => session === token && revision === foregroundRevision;
+  try {
+    const { summary } = await request("admin-summary", {}, session);
+    if (isCurrent()) showSummary(summary);
+  } catch (error) {
+    if (!token && error.message.includes("Sesi tamat.")) report(error.message);
+    if (isCurrent() && attendanceUpdatedAt) {
+      byId("attendance-updated").textContent =
+        "Kemas kini tertangguh. Data terakhir " + updateTimeFormat.format(attendanceUpdatedAt);
+    }
+  } finally {
+    refreshing = false;
+  }
+}
+
 function showSettings(config) {
   selected = config;
+  settingsActive = active;
   byId("series").value = config.series;
   byId("selected").textContent = "Tetapan Siri " + config.series;
   for (const field of fields) byId(field).value = config[field];
@@ -69,6 +105,8 @@ function showSettings(config) {
 }
 
 async function run(message, work) {
+  foregroundBusy = true;
+  foregroundRevision++;
   const controls = document.querySelectorAll("button, input, select");
   controls.forEach(control => { control.disabled = true; });
   report(message);
@@ -77,6 +115,7 @@ async function run(message, work) {
   } catch (error) {
     report(error.message || "Permintaan tidak dapat diproses.");
   } finally {
+    foregroundBusy = false;
     controls.forEach(control => { control.disabled = false; });
   }
 }
@@ -126,7 +165,7 @@ byId("settings").addEventListener("submit", event => {
   const settings = {
     series: selected.series,
     revision: selected.revision,
-    expectedActive: active,
+    expectedActive: settingsActive,
     activate: event.submitter?.id === "activate"
   };
   for (const field of fields) settings[field] = byId(field).value;
@@ -145,5 +184,7 @@ byId("logout").addEventListener("click", () => {
   request("admin-logout", {}, session).catch(() => {});
 });
 
+window.setInterval(refreshAttendance, REFRESH_INTERVAL_MS);
+document.addEventListener("visibilitychange", refreshAttendance);
 window.addEventListener("pagehide", resetPanel);
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(console.error);
