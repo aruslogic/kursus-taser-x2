@@ -25,12 +25,19 @@ function report(message) {
 }
 
 function rememberSession(value) {
+  const previous = token;
   token = value;
+  try {
+    if (value) localStorage.setItem(SESSION_KEY, value);
+    else if (localStorage.getItem(SESSION_KEY) === previous) localStorage.removeItem(SESSION_KEY);
+  } catch {
+    // If persistent storage is blocked, the browser may still allow tab storage.
+  }
   try {
     if (value) sessionStorage.setItem(SESSION_KEY, value);
     else sessionStorage.removeItem(SESSION_KEY);
   } catch {
-    // The current page can still use the session when tab storage is unavailable.
+    // The current page can still use an in-memory session.
   }
 }
 
@@ -170,11 +177,22 @@ async function loadDashboard() {
 
 function restoreSession() {
   try {
-    token = sessionStorage.getItem(SESSION_KEY) || "";
+    token = localStorage.getItem(SESSION_KEY) || "";
   } catch {
-    return;
+    // Fall back to the original tab-scoped storage.
   }
-  if (token) run("Memulihkan sesi pentadbir…", loadDashboard);
+  if (!token) {
+    try {
+      token = sessionStorage.getItem(SESSION_KEY) || "";
+    } catch {
+      return;
+    }
+  }
+  if (!token) return;
+  run("Memulihkan sesi pentadbir…", async () => {
+    await loadDashboard();
+    rememberSession(token);
+  });
 }
 
 byId("login-form").addEventListener("submit", event => {
@@ -272,6 +290,12 @@ byId("logout").addEventListener("click", () => {
   request("admin-logout", {}, session).catch(() => {});
 });
 
+window.addEventListener("storage", event => {
+  if (event.storageArea === localStorage && event.key === SESSION_KEY && token && event.newValue !== token) {
+    resetPanel();
+    report("Sesi pada pelayar ini telah berubah. Sila masuk semula.");
+  }
+});
 window.setInterval(refreshAttendance, REFRESH_INTERVAL_MS);
 document.addEventListener("visibilitychange", refreshAttendance);
 restoreSession();
