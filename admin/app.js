@@ -55,6 +55,61 @@ function dateForInput(value) {
   return parts ? [parts[3], parts[2].padStart(2, "0"), parts[1].padStart(2, "0")].join("-") : value;
 }
 
+function countAttendance(values) {
+  const [headers = [], ...rows] = values;
+  const numberColumn = headers.indexOf("NO BADAN");
+  const linkColumn = headers.indexOf("LINK SIJIL");
+  const seriesColumn = headers.indexOf("SIRI_ID");
+  if (numberColumn < 0 || linkColumn < 0) {
+    throw new Error("Lajur NO BADAN atau LINK SIJIL tiada dalam tab Kehadiran.");
+  }
+  const groups = new Map();
+  for (const row of rows) {
+    const number = String(row[numberColumn] ?? "").trim().toUpperCase().replace(/^G\/?\s*(?=\d)/, "G/");
+    if (!number) continue;
+    const series = seriesColumn < 0 ? "SIRI_1" : String(row[seriesColumn] ?? "").trim();
+    if (!groups.has(series)) groups.set(series, new Map());
+    const participants = groups.get(series);
+    participants.set(number, Boolean(participants.get(number) || String(row[linkColumn] ?? "").trim()));
+  }
+  return [...groups].map(([series, participants]) => ({
+    name: series ? series.replace(/^SIRI_/, "Siri ") : "Siri belum ditetapkan",
+    attendance: participants.size,
+    certificates: [...participants.values()].filter(Boolean).length
+  }));
+}
+
+async function refreshAttendance() {
+  const table = byId("attendance-table");
+  const message = byId("attendance-message");
+  table.hidden = true;
+  byId("attendance").hidden = false;
+  byId("attendance-rows").replaceChildren();
+  message.textContent = "Memuatkan kehadiran…";
+  try {
+    const range = encodeURIComponent("'Kehadiran'!A:AZ");
+    const { values = [] } = await sheets("/values/" + range + "?valueRenderOption=FORMATTED_VALUE");
+    const series = countAttendance(values);
+    for (const item of series) {
+      const row = document.createElement("tr");
+      const label = document.createElement("th");
+      label.scope = "row";
+      label.textContent = item.name;
+      row.append(label);
+      for (const count of [item.attendance, item.certificates]) {
+        const cell = document.createElement("td");
+        cell.textContent = count;
+        row.append(cell);
+      }
+      byId("attendance-rows").append(row);
+    }
+    table.hidden = !series.length;
+    message.textContent = series.length ? "" : "Belum ada rekod kehadiran.";
+  } catch (error) {
+    message.textContent = error.message;
+  }
+}
+
 async function refresh(message = "Tetapan dimuatkan.") {
   const current = await readSettings();
   for (const field of fields) {
@@ -73,6 +128,7 @@ async function refresh(message = "Tetapan dimuatkan.") {
   baseline = current;
   form.hidden = false;
   report(message);
+  await refreshAttendance();
 }
 
 function disconnect() {
@@ -81,6 +137,8 @@ function disconnect() {
   initial = {};
   form.reset();
   form.hidden = true;
+  byId("attendance").hidden = true;
+  byId("attendance-rows").replaceChildren();
   byId("logout").hidden = true;
   byId("login").hidden = false;
   byId("setup").hidden = false;
