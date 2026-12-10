@@ -1,64 +1,30 @@
 <!doctype html>
 <html lang="ms">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#151515">
-<title>Tetapan Kursus | IPD KLIA</title>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.svg">
-<link rel="apple-touch-icon" href="icon.svg">
-<style>
-*{box-sizing:border-box}body{margin:0;background:#151515;color:#f7f4eb;font:16px/1.5 system-ui,sans-serif}main{max-width:760px;margin:auto;padding:32px 20px 56px}header p,summary{color:#f2c46a}h1{font-size:clamp(28px,6vw,40px);margin:0 0 20px}h2{margin:0 0 14px;font-size:19px}section,details{background:#212121;border:1px solid #414141;border-radius:16px;padding:20px;margin:14px 0}label{display:grid;gap:6px;margin-bottom:14px}input,select,button{font:inherit;min-height:44px;border-radius:8px;padding:8px 12px}input,select{width:100%;background:#151515;color:#fff;border:1px solid #737373;color-scheme:dark}button{background:#f2c46a;color:#151515;border:0;font-weight:700;cursor:pointer}button:disabled{opacity:.5;cursor:default}.secondary{background:#353535;color:#fff}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}summary{cursor:pointer}details label:first-of-type{margin-top:14px}#status{min-height:24px;color:#f2c46a}button:focus-visible,summary:focus-visible{outline:2px solid white;outline-offset:3px}@media(max-width:530px){.grid{grid-template-columns:1fr;gap:0}}
-table{width:100%;border-collapse:collapse;font-size:clamp(13px,3vw,16px)}th,td{padding:8px 5px;text-align:left;border-bottom:1px solid #414141}th[scope=col]:not(:first-child),td{text-align:right}
-.admin-entry{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border-radius:8px;background:#f2c46a;color:#151515;font-weight:700;text-decoration:none}.admin-entry:focus-visible{outline:2px solid white;outline-offset:3px}
-</style>
-<script defer src="https://accounts.google.com/gsi/client"></script>
-<script type="module" src="app.js"></script>
-<main>
-  <header><p>IPD KLIA · Pentadbir</p><h1>Tetapan Kursus</h1></header>
-  <a class="admin-entry" href="https://script.google.com/macros/s/AKfycbz6plgGGLwLoMbJbxT70wDB5mBVUedDkeAjItceMOsiar1o5QXdWww3BZf6My2ORAXe/exec?action=admin-series">Buka panel pentadbir ArusLogic</a>
-  <details id="setup">
-    <summary>Sambungan Google Sheets melalui OAuth</summary>
-    <label>OAuth Client ID <input id="client" autocomplete="off" spellcheck="false"></label>
-    <label>Pautan atau ID spreadsheet <input id="sheet" autocomplete="off" spellcheck="false"></label>
-    <button id="login" type="button">Sambung dengan Google</button>
-  </details>
-  <button id="logout" class="secondary" type="button" hidden>Putuskan sambungan</button>
-  <p id="status" role="status" aria-live="polite"></p>
-  <section id="attendance" hidden aria-labelledby="attendance-title">
-    <h2 id="attendance-title">Kehadiran mengikut siri</h2>
-    <p id="attendance-message" role="status"></p>
-    <table id="attendance-table" hidden>
-      <thead><tr><th scope="col">Siri</th><th scope="col">Hadir</th><th scope="col">Ada pautan sijil</th></tr></thead>
-      <tbody id="attendance-rows"></tbody>
-    </table>
-  </section>
-  <form id="settings" hidden>
-    <section>
-      <h2>Maklumat kursus</h2>
-      <p id="course-name">KURSUS ELECTROSHOCK GUN CW (TASER X2)</p>
-      <label>Siri aktif <input name="SIRI_AKTIF" type="number" inputmode="numeric" min="1" max="9999" step="1" required aria-describedby="series-help" disabled></label>
-      <p id="series-help">Pendaftaran baharu direkodkan mengikut siri aktif.</p>
-      <label>Penganjur <input name="PENGANJUR" required></label>
-      <div class="grid">
-        <label>Tarikh kursus <input name="TARIKH_KURSUS" type="date" min="1900-01-01" max="9999-12-31" required></label>
-        <label>Lokasi <input name="LOKASI_KURSUS" required></label>
-      </div>
-    </section>
-    <section>
-      <h2>Kehadiran dan sijil</h2>
-      <div class="grid">
-        <label>Pendaftaran kehadiran <select name="STATUS_KEHADIRAN"><option value="">Belum ditetapkan</option><option value="BUKA">Buka</option><option value="TUTUP">Tutup</option></select></label>
-        <label>Capaian sijil <select name="STATUS_SIJIL"><option value="">Belum ditetapkan</option><option value="BUKA">Buka</option><option value="TUTUP">Tutup</option></select></label>
-      </div>
-      <label>ID templat sijil <input name="SIJIL_TEMPLATE_ID" pattern="[A-Za-z0-9_\-]*" spellcheck="false"></label>
-    </section>
-    <section>
-      <h2>Paparan</h2>
-      <label>Warna utama (HEX) <input name="WARNA_UTAMA" pattern="#[0-9A-Fa-f]{6}" placeholder="#F2C46A" spellcheck="false"></label>
-    </section>
-    <button id="save">Simpan tetapan</button>
-    <button id="refresh" class="secondary" type="button">Muat semula</button>
-  </form>
-</main>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#151515">
+  <title>Tetapan Kursus | IPD KLIA</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg">
+  <style>
+    body { margin: 0; background: #151515; color: #f7f4eb; font: 16px/1.5 system-ui, sans-serif; }
+    main { max-width: 620px; margin: 0 auto; padding: 40px 20px; }
+    p { color: #f2c46a; }
+    a { display: inline-block; padding: 12px 16px; border-radius: 8px; background: #f2c46a; color: #151515; font-weight: 700; text-decoration: none; }
+    a:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <main>
+    <p>IPD KLIA · Pentadbir</p>
+    <h1>Tetapan Kursus</h1>
+    <a id="admin-panel" href="https://script.google.com/macros/s/AKfycbz6plgGGLwLoMbJbxT70wDB5mBVUedDkeAjItceMOsiar1o5QXdWww3BZf6My2ORAXe/exec?action=admin-series">Buka panel pentadbir</a>
+    <noscript><p>Tekan butang untuk terus ke tetapan kursus.</p></noscript>
+  </main>
+  <script>
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(console.error);
+    location.replace(document.getElementById('admin-panel').href);
+  </script>
+</body>
 </html>
