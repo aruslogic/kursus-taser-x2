@@ -12,3 +12,11 @@ PWA pentadbir pada `/kursus-taser-x2/admin/`. Borang mengambil nilai daripada ta
 Aplikasi meminta skop Google Sheets bagi sesi OAuth dan menggunakan token dalam memori. Pautan spreadsheet dan client ID disimpan pada peranti selepas sambungan berjaya. Internet diperlukan untuk menyambung, membaca dan menyimpan.
 
 Portal peserta sedia ada menggunakan API Apps Script. Kesan setiap tetapan pada peserta bergantung pada tetapan yang dibaca portal dan Apps Script. Sebagai contoh, tajuk pada halaman utama portal berada dalam HTML.
+
+## Siri kursus
+
+Nama kursus dipaparkan sebagai tajuk tetap. Borang menyunting siri aktif melalui baris `SIRI_AKTIF` dalam tab `Tetapan`. Pilihan siri dikunci apabila baris itu belum tersedia.
+
+Sebelum menyediakan baris tersebut, kemas kini Apps Script supaya pendaftaran membaca dan menyimpan siri aktif ke lajur `SIRI` dalam tab `Kehadiran`. Isikan nombor 1 pada rekod lama. Semak duplikasi mengikut siri dan No Badan. Jika siri berubah ketika peserta sedang mendaftar, minta peserta muat semula sebelum menghantar kehadiran.
+
+Semakan sijil peserta menerima No Badan sahaja. Apps Script perlu memulangkan semua sijil yang layak dan telah diterbitkan untuk No Badan itu, bersama nombor siri masing-masing. Pautan PDF diisi secara manual dalam `LINK SIJIL`. Uji peserta yang sama dalam dua siri sebelum menambah `SIRI_AKTIF` pada spreadsheet asal.
