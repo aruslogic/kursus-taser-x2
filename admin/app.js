@@ -4,6 +4,7 @@ const API_URL = "https://script.google.com/macros/s/AKfycbzACIbh-0zk1VUGW4Cw53nE
 const byId = id => document.getElementById(id);
 const REFRESH_INTERVAL_MS = 15000;
 const fields = ["date", "location", "attendance", "certificate"];
+const SESSION_KEY = "ipd-klia-course-admin-session";
 let token = "";
 let active;
 let selected;
@@ -23,8 +24,18 @@ function report(message) {
   byId("status").textContent = message;
 }
 
+function rememberSession(value) {
+  token = value;
+  try {
+    if (value) sessionStorage.setItem(SESSION_KEY, value);
+    else sessionStorage.removeItem(SESSION_KEY);
+  } catch {
+    // The current page can still use the session when tab storage is unavailable.
+  }
+}
+
 function resetPanel() {
-  token = "";
+  rememberSession("");
   active = undefined;
   selected = undefined;
   settingsActive = undefined;
@@ -147,25 +158,34 @@ async function run(message, work) {
   }
 }
 
+async function loadDashboard() {
+  const { summary } = await request("admin-summary");
+  const { config } = await request("admin-series-read", { series: summary.active });
+  showSummary(summary);
+  showDashboard(config);
+  byId("login").hidden = true;
+  byId("panel").hidden = false;
+  report("");
+}
+
+function restoreSession() {
+  try {
+    token = sessionStorage.getItem(SESSION_KEY) || "";
+  } catch {
+    return;
+  }
+  if (token) run("Memulihkan sesi pentadbir…", loadDashboard);
+}
+
 byId("login-form").addEventListener("submit", event => {
   event.preventDefault();
   const username = byId("username").value.trim();
   const password = byId("password").value;
   byId("password").value = "";
   run("Sedang masuk…", async () => {
-    ({ token } = await request("admin-login", { username, password }));
-    try {
-      const { summary } = await request("admin-summary");
-      const { config } = await request("admin-series-read", { series: summary.active });
-      showSummary(summary);
-      showDashboard(config);
-      byId("login").hidden = true;
-      byId("panel").hidden = false;
-      report("");
-    } catch (error) {
-      resetPanel();
-      throw error;
-    }
+    const result = await request("admin-login", { username, password });
+    rememberSession(result.token);
+    await loadDashboard();
   });
 });
 
@@ -254,5 +274,5 @@ byId("logout").addEventListener("click", () => {
 
 window.setInterval(refreshAttendance, REFRESH_INTERVAL_MS);
 document.addEventListener("visibilitychange", refreshAttendance);
-window.addEventListener("pagehide", resetPanel);
+restoreSession();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(console.error);
