@@ -9,6 +9,7 @@
 <link rel="apple-touch-icon" href="icon.svg">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#151515;color:#f7f4eb;font:16px/1.5 system-ui,sans-serif}main{max-width:760px;margin:auto;padding:32px 20px 56px}header p,summary{color:#f2c46a}h1{font-size:clamp(28px,6vw,40px);margin:0 0 20px}h2{margin:0 0 14px;font-size:19px}section,details{background:#212121;border:1px solid #414141;border-radius:16px;padding:20px;margin:14px 0}label{display:grid;gap:6px;margin-bottom:14px}input,select,button{font:inherit;min-height:44px;border-radius:8px;padding:8px 12px}input,select{width:100%;background:#151515;color:#fff;border:1px solid #737373;color-scheme:dark}button{background:#f2c46a;color:#151515;border:0;font-weight:700;cursor:pointer}button:disabled{opacity:.5;cursor:default}.secondary{background:#353535;color:#fff}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}summary{cursor:pointer}details label:first-of-type{margin-top:14px}#status{min-height:24px;color:#f2c46a}button:focus-visible,summary:focus-visible{outline:2px solid white;outline-offset:3px}@media(max-width:530px){.grid{grid-template-columns:1fr;gap:0}}
+table{width:100%;border-collapse:collapse;font-size:clamp(13px,3vw,16px)}th,td{padding:8px 5px;text-align:left;border-bottom:1px solid #414141}th[scope=col]:not(:first-child),td{text-align:right}
 </style>
 <script defer src="https://accounts.google.com/gsi/client"></script>
 <script type="module" src="app.js"></script>
@@ -22,6 +23,14 @@
   <button id="login" type="button">Sambung dengan Google</button>
   <button id="logout" class="secondary" type="button" hidden>Putuskan sambungan</button>
   <p id="status" role="status" aria-live="polite"></p>
+  <section id="attendance" hidden aria-labelledby="attendance-title">
+    <h2 id="attendance-title">Kehadiran mengikut siri</h2>
+    <p id="attendance-message" role="status"></p>
+    <table id="attendance-table" hidden>
+      <thead><tr><th scope="col">Siri</th><th scope="col">Hadir</th><th scope="col">Ada pautan sijil</th></tr></thead>
+      <tbody id="attendance-rows"></tbody>
+    </table>
+  </section>
   <form id="settings" hidden>
     <section>
       <h2>Maklumat kursus</h2>
