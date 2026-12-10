@@ -271,13 +271,6 @@ byId("toggle-registration").addEventListener("click", () => {
   });
 });
 
-byId("logout").addEventListener("click", () => {
-  const session = token;
-  resetPanel();
-  report("Anda sudah keluar.");
-  request("admin-logout", {}, session).catch(() => {});
-});
-
 window.addEventListener("storage", event => {
   if (event.storageArea === localStorage && event.key === SESSION_KEY && token && event.newValue !== token) {
     resetPanel();
