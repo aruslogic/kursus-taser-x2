@@ -19,7 +19,7 @@ function setBusy(busy) {
   for (const id of ["login", "logout", "save", "refresh", "client", "sheet"]) {
     byId(id).disabled = busy;
   }
-  for (const field of fields) field.disabled = busy;
+  for (const field of fields) field.disabled = busy || (field.name === "SIRI_AKTIF" && !baseline?.SIRI_AKTIF);
 }
 
 async function sheets(path, body) {
@@ -43,6 +43,7 @@ async function readSettings() {
   const result = {};
   for (const { name } of fields) {
     const matches = values.flatMap(([key, value], index) => key === name ? [{ row: index + 1, value: value ?? "" }] : []);
+    if (name === "SIRI_AKTIF" && matches.length === 0) continue;
     if (matches.length !== 1) throw new Error("Tab Tetapan mesti ada satu baris untuk " + name + ".");
     result[name] = matches[0];
   }
@@ -59,7 +60,7 @@ function countAttendance(values) {
   const [headers = [], ...rows] = values;
   const numberColumn = headers.indexOf("NO BADAN");
   const linkColumn = headers.indexOf("LINK SIJIL");
-  const seriesColumn = headers.indexOf("SIRI_ID");
+  const seriesColumn = headers.indexOf("SIRI");
   if (numberColumn < 0 || linkColumn < 0) {
     throw new Error("Lajur NO BADAN atau LINK SIJIL tiada dalam tab Kehadiran.");
   }
@@ -67,13 +68,13 @@ function countAttendance(values) {
   for (const row of rows) {
     const number = String(row[numberColumn] ?? "").trim().toUpperCase().replace(/^G\/?\s*(?=\d)/, "G/");
     if (!number) continue;
-    const series = seriesColumn < 0 ? "SIRI_1" : String(row[seriesColumn] ?? "").trim();
+    const series = seriesColumn < 0 ? "1" : String(row[seriesColumn] ?? "").trim();
     if (!groups.has(series)) groups.set(series, new Map());
     const participants = groups.get(series);
     participants.set(number, Boolean(participants.get(number) || String(row[linkColumn] ?? "").trim()));
   }
   return [...groups].map(([series, participants]) => ({
-    name: series ? series.replace(/^SIRI_/, "Siri ") : "Siri belum ditetapkan",
+    name: series ? "Siri " + series : "Siri belum ditetapkan",
     attendance: participants.size,
     certificates: [...participants.values()].filter(Boolean).length
   }));
@@ -113,7 +114,7 @@ async function refreshAttendance() {
 async function refresh(message = "Tetapan dimuatkan.") {
   const current = await readSettings();
   for (const field of fields) {
-    const value = current[field.name].value;
+    const value = current[field.name]?.value ?? "";
     if (field.tagName === "SELECT") {
       field.querySelector("[data-legacy]")?.remove();
       if (![...field.options].some(option => option.value === String(value))) {
@@ -126,6 +127,9 @@ async function refresh(message = "Tetapan dimuatkan.") {
     initial[field.name] = field.value;
   }
   baseline = current;
+  byId("series-help").textContent = current.SIRI_AKTIF
+    ? "Pendaftaran baharu direkodkan mengikut siri aktif."
+    : "Siri 1 ialah siri sedia ada. Penukaran siri tersedia selepas sambungan Apps Script disediakan.";
   form.hidden = false;
   report(message);
   await refreshAttendance();
@@ -192,25 +196,29 @@ byId("login").onclick = () => {
 
 byId("logout").onclick = disconnect;
 byId("refresh").onclick = async () => {
-  if (fields.some(field => field.value !== initial[field.name]) && !confirm("Buang perubahan yang belum disimpan?")) return;
+  if (fields.some(field => baseline?.[field.name] && field.value !== initial[field.name]) && !confirm("Buang perubahan yang belum disimpan?")) return;
   setBusy(true);
   try { await refresh(); } catch (error) { report(error.message); } finally { setBusy(false); }
 };
 
 form.onsubmit = async event => {
   event.preventDefault();
-  const changed = fields.filter(field => field.value !== initial[field.name]);
+  const changed = fields.filter(field => baseline?.[field.name] && field.value !== initial[field.name]);
   if (!changed.length) return report("Tiada perubahan untuk disimpan.");
   setBusy(true);
   report("Menyimpan tetapan…");
   try {
     const current = await readSettings();
-    if (changed.some(({ name }) => current[name].value !== baseline[name].value)) {
+    if (changed.some(({ name }) => !current[name] || current[name].value !== baseline[name].value)) {
       throw new Error("Tetapan ini telah diubah dalam Google Sheets. Muat semula sebelum menyimpan.");
+    }
+    const seriesField = changed.find(field => field.name === "SIRI_AKTIF");
+    if (seriesField && (!Number.isInteger(Number(seriesField.value)) || Number(seriesField.value) < 1 || Number(seriesField.value) > 9999)) {
+      throw new Error("Masukkan nombor siri antara 1 hingga 9999.");
     }
     const data = changed.map(({ name, value }) => ({
       range: "'Tetapan'!B" + current[name].row,
-      values: [[name === "TARIKH_KURSUS" ? (Date.parse(value) - epoch) / day : value.trim()]]
+      values: [[name === "TARIKH_KURSUS" ? (Date.parse(value) - epoch) / day : name === "SIRI_AKTIF" ? Number(value) : value.trim()]]
     }));
     await sheets("/values:batchUpdate", { valueInputOption: "RAW", data });
     report("Tetapan berjaya disimpan.");
