@@ -317,7 +317,8 @@ async function registerParticipant(manual = false) {
 
     const data = {
         action: "register",
-        noBadan: selectedParticipant.noBadan
+        noBadan: selectedParticipant.noBadan,
+        series: selectedParticipant.series
     };
 
     if (manual) {
