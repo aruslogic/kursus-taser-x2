@@ -34,7 +34,9 @@ table{width:100%;border-collapse:collapse;font-size:clamp(13px,3vw,16px)}th,td{p
   <form id="settings" hidden>
     <section>
       <h2>Maklumat kursus</h2>
-      <label>Nama kursus <input name="NAMA_KURSUS" required></label>
+      <p id="course-name">KURSUS ELECTROSHOCK GUN CW (TASER X2)</p>
+      <label>Siri aktif <input name="SIRI_AKTIF" type="number" inputmode="numeric" min="1" max="9999" step="1" required aria-describedby="series-help" disabled></label>
+      <p id="series-help">Pendaftaran baharu direkodkan mengikut siri aktif.</p>
       <label>Penganjur <input name="PENGANJUR" required></label>
       <div class="grid">
         <label>Tarikh kursus <input name="TARIKH_KURSUS" type="date" min="1900-01-01" max="9999-12-31" required></label>
