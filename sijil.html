@@ -9,6 +9,11 @@
 <input id="sijilNoBadan" name="noBadan" type="text" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
 <button id="sijilRetry" class="btn-primary" type="submit">Semak sijil</button></form></section>
 <section id="sijilResult" class="form-panel" hidden><h2>Sijil tersedia</h2>
+<div id="sijilSeriesChoice" hidden>
+<label for="sijilSeries">Sijil kursus</label>
+<select id="sijilSeries"></select>
+</div>
+<p id="sijilSeriesLabel" class="form-note" hidden></p>
 <dl class="sijil-details" aria-label="Maklumat peserta">
 <div><dt>Pangkat</dt><dd id="sijilPkt"></dd></div>
 <div><dt>No Badan</dt><dd id="sijilBodyNumber"></dd></div>
@@ -21,4 +26,4 @@
 <p class="form-note">Untuk mencetak, gunakan ikon Cetak dalam paparan Google Drive. Pilih kertas A4 dan saiz sebenar.</p>
 <button id="sijilClear" class="btn-text">Tutup sijil</button></section>
 <footer><span>Cawangan Persenjataan &copy; 2026</span></footer></main>
-<script src="config.js"></script><script src="sijil.js?v=20261204-fast"></script></body></html>
+<script src="config.js"></script><script src="sijil.js?v=20261210-series"></script></body></html>
