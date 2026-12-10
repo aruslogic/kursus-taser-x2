@@ -12,6 +12,8 @@ let foregroundBusy = false;
 let refreshing = false;
 let foregroundRevision = 0;
 let attendanceUpdatedAt;
+let dashboardConfig;
+let currentSummary;
 
 const updateTimeFormat = new Intl.DateTimeFormat("ms-MY", {
   hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
@@ -33,7 +35,10 @@ function resetPanel() {
   byId("settings").reset();
   byId("active").textContent = "";
   byId("selected").textContent = "";
-  byId("rows").replaceChildren();
+  dashboardConfig = undefined;
+  currentSummary = undefined;
+  byId("dashboard").hidden = true;
+  byId("settings-panel").hidden = true;
   byId("settings").hidden = true;
   byId("panel").hidden = true;
   byId("login").hidden = false;
@@ -63,15 +68,33 @@ function showSummary(summary) {
   attendanceUpdatedAt = new Date();
   byId("attendance-updated").textContent = "Dikemas kini " + updateTimeFormat.format(attendanceUpdatedAt);
   byId("active").textContent = "Siri " + active + " sedang aktif";
-  byId("rows").replaceChildren(...summary.series.map(item => {
-    const row = document.createElement("tr");
-    const label = document.createElement("th");
-    label.scope = "row";
-    label.textContent = "Siri " + item.series;
-    row.append(label);
-    for (const count of [item.attendance, item.certificates]) row.insertCell().textContent = count;
-    return row;
-  }));
+  currentSummary = summary;
+  if (dashboardConfig) renderDashboard();
+}
+
+function renderDashboard() {
+  const { series, date, location, attendance } = dashboardConfig;
+  const counts = currentSummary?.series.find(item => item.series === series);
+  const isActive = series === active;
+  const isOpen = isActive && attendance === "BUKA";
+  byId("dashboard-series").textContent = "Siri " + series + (isActive ? " · Aktif" : "");
+  byId("dashboard-date").textContent = date ? date.split("-").reverse().join("/") : "Belum ditetapkan";
+  byId("dashboard-location").textContent = location || "Belum ditetapkan";
+  byId("registration-dot").classList.toggle("open", isOpen);
+  byId("registration-status").textContent = !isActive ? "Siri tidak aktif" :
+    isOpen ? "Pendaftaran dibuka" : "Pendaftaran ditutup";
+  byId("toggle-registration").textContent = isOpen ? "Tutup pendaftaran" : "Buka pendaftaran";
+  byId("toggle-registration").hidden = !isActive;
+  byId("registration-note").textContent = isActive ? "" : "Aktifkan siri ini dalam Tetapan siri untuk membuka pendaftaran peserta.";
+  byId("attendance-total").textContent = counts?.attendance ?? 0;
+  byId("certificate-total").textContent = counts?.certificates ?? 0;
+}
+
+function showDashboard(config) {
+  dashboardConfig = config;
+  byId("settings-panel").hidden = true;
+  byId("dashboard").hidden = false;
+  renderDashboard();
 }
 
 async function refreshAttendance() {
@@ -82,7 +105,11 @@ async function refreshAttendance() {
   const isCurrent = () => session === token && revision === foregroundRevision;
   try {
     const { summary } = await request("admin-summary", {}, session);
-    if (isCurrent()) showSummary(summary);
+    const displayedSeries = byId("dashboard").hidden ? undefined : dashboardConfig?.series;
+    const details = displayedSeries ? await request("admin-series-read", { series: displayedSeries }, session) : null;
+    if (!isCurrent()) return;
+    if (details && dashboardConfig?.series === displayedSeries) dashboardConfig = details.config;
+    showSummary(summary);
   } catch (error) {
     if (!token && error.message.includes("Sesi tamat.")) report(error.message);
     if (isCurrent() && attendanceUpdatedAt) {
@@ -131,7 +158,7 @@ byId("login-form").addEventListener("submit", event => {
       const { summary } = await request("admin-summary");
       const { config } = await request("admin-series-read", { series: summary.active });
       showSummary(summary);
-      showSettings(config);
+      showDashboard(config);
       byId("login").hidden = true;
       byId("panel").hidden = false;
       report("");
@@ -172,8 +199,49 @@ byId("settings").addEventListener("submit", event => {
   run("Menyimpan tetapan…", async () => {
     const { result } = await request("admin-series-save", { settings });
     showSummary(result);
-    showSettings(result.selected);
+    showDashboard(result.selected);
     report("Tetapan Siri " + result.selected.series + " disimpan.");
+  });
+});
+
+byId("open-settings").addEventListener("click", () => {
+  const series = dashboardConfig.series;
+  run("Memuatkan tetapan siri…", async () => {
+    const { summary } = await request("admin-summary");
+    const { config } = await request("admin-series-read", { series });
+    showSummary(summary);
+    byId("dashboard").hidden = true;
+    byId("settings-panel").hidden = false;
+    showSettings(config);
+    report("");
+  });
+});
+
+byId("back-dashboard").addEventListener("click", () => {
+  showDashboard(dashboardConfig);
+  report("");
+  refreshAttendance();
+});
+
+byId("toggle-registration").addEventListener("click", () => {
+  const { series, attendance } = dashboardConfig;
+  const nextStatus = attendance === "BUKA" ? "TUTUP" : "BUKA";
+  run("Mengemas kini pendaftaran…", async () => {
+    const { summary } = await request("admin-summary");
+    const { config } = await request("admin-series-read", { series });
+    showSummary(summary);
+    showDashboard(config);
+    if (summary.active !== series) throw new Error("Siri ini sudah tidak aktif.");
+    if (config.attendance === nextStatus) {
+      report(nextStatus === "BUKA" ? "Pendaftaran sudah dibuka." : "Pendaftaran sudah ditutup.");
+      return;
+    }
+    const { result } = await request("admin-series-save", {
+      settings: { ...config, attendance: nextStatus, expectedActive: series, activate: false }
+    });
+    showSummary(result);
+    showDashboard(result.selected);
+    report(nextStatus === "BUKA" ? "Pendaftaran dibuka." : "Pendaftaran ditutup.");
   });
 });
 
