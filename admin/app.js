@@ -88,7 +88,7 @@ async function refreshAttendance() {
   byId("attendance-rows").replaceChildren();
   message.textContent = "Memuatkan kehadiran…";
   try {
-    const range = encodeURIComponent("'Kehadiran'!A:AZ");
+    const range = encodeURIComponent("'Kehadiran'!A:K");
     const { values = [] } = await sheets("/values/" + range + "?valueRenderOption=FORMATTED_VALUE");
     const series = countAttendance(values);
     for (const item of series) {
