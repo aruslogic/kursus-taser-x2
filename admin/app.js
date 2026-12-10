@@ -56,7 +56,7 @@ function resetPanel() {
   dashboardConfig = undefined;
   currentSummary = undefined;
   byId("dashboard").hidden = true;
-  byId("settings-panel").hidden = true;
+  byId("settings-panel").open = false;
   byId("settings").hidden = true;
   byId("panel").hidden = true;
   byId("login").hidden = false;
@@ -105,12 +105,10 @@ function renderDashboard() {
   byId("toggle-registration").hidden = !isActive;
   byId("registration-note").textContent = isActive ? "" : "Aktifkan siri ini dalam Tetapan siri untuk membuka pendaftaran peserta.";
   byId("attendance-total").textContent = counts?.attendance ?? 0;
-  byId("certificate-total").textContent = counts?.certificates ?? 0;
 }
 
 function showDashboard(config) {
   dashboardConfig = config;
-  byId("settings-panel").hidden = true;
   byId("dashboard").hidden = false;
   renderDashboard();
 }
@@ -170,6 +168,7 @@ async function loadDashboard() {
   const { config } = await request("admin-series-read", { series: summary.active });
   showSummary(summary);
   showDashboard(config);
+  showSettings(config);
   byId("login").hidden = true;
   byId("panel").hidden = false;
   report("");
@@ -238,27 +237,11 @@ byId("settings").addEventListener("submit", event => {
     const { result } = await request("admin-series-save", { settings });
     showSummary(result);
     showDashboard(result.selected);
+    showSettings(result.selected);
+    byId("settings-panel").open = false;
+    byId("dashboard").scrollIntoView({ block: "start" });
     report("Tetapan Siri " + result.selected.series + " disimpan.");
   });
-});
-
-byId("open-settings").addEventListener("click", () => {
-  const series = dashboardConfig.series;
-  run("Memuatkan tetapan siri…", async () => {
-    const { summary } = await request("admin-summary");
-    const { config } = await request("admin-series-read", { series });
-    showSummary(summary);
-    byId("dashboard").hidden = true;
-    byId("settings-panel").hidden = false;
-    showSettings(config);
-    report("");
-  });
-});
-
-byId("back-dashboard").addEventListener("click", () => {
-  showDashboard(dashboardConfig);
-  report("");
-  refreshAttendance();
 });
 
 byId("toggle-registration").addEventListener("click", () => {
@@ -279,6 +262,11 @@ byId("toggle-registration").addEventListener("click", () => {
     });
     showSummary(result);
     showDashboard(result.selected);
+    if (selected?.series === series && selected.revision === config.revision) {
+      if (byId("attendance").value === config.attendance) byId("attendance").value = result.selected.attendance;
+      selected = result.selected;
+      settingsActive = result.active;
+    }
     report(nextStatus === "BUKA" ? "Pendaftaran dibuka." : "Pendaftaran ditutup.");
   });
 });
