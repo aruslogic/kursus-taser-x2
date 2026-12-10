@@ -1,5 +1,5 @@
-const cacheName = "ipd-klia-course-admin-v3";
-const assets = ["./", "./app.js?v=github-admin", "./manifest.webmanifest", "./icon.svg"];
+const cacheName = "ipd-klia-course-admin-v4";
+const assets = ["./", "./app.js?v=attendance-live", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(assets)));
